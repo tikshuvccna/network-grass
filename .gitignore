@@ -11,3 +11,4 @@
 *.pidb
 *.user
 .vs/
+*_BurstDebugInformation_DoNotShip/
