@@ -41,7 +41,7 @@ public static class BuildGame
     {
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
         ShaderRefs();
-        PlayerSettings.productName = "Touch Grass";
+        PlayerSettings.productName = "Network Grass";
         PlayerSettings.runInBackground = false;
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = true;

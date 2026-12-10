@@ -193,14 +193,15 @@
 
 
   // ---------------------------------------------------------------- credits
-  const ORIGINAL_CREATOR = '';   // the original creator's name, when known
+  const ORIGINAL_CREATOR = 'Stefan';
+  const ORIGINAL_LINK = 'https://www.youtube.com/@stefan_3d_ai';
   function credits() {
     const box = openOv(`${closeBtn}<h2>קרדיטים ותודה</h2>
-      <p><b>המשחק המקורי: Touch Grass</b>${ORIGINAL_CREATOR ? ' מאת <b>' + esc(ORIGINAL_CREATOR) + '</b>' : ''}.
+      <p><b>דשא ברשת (Network Grass)</b> מבוסס על המשחק <b>Touch Grass</b> מאת <b>${esc(ORIGINAL_CREATOR)}</b> (<a href="${ORIGINAL_LINK}" target="_blank" rel="noopener" style="color:var(--cyan)" dir="ltr">@stefan_3d_ai ביוטיוב</a>).
       משחק Unity שלם בגוף ראשון על הגבעה של רקע Windows XP, שנבנה ביומיים בעזרת Claude Code. הגבעה, הדשא, הכלים, הידיים, החנות, הנסיעה והסיום שייכים לו.
-      תודה גדולה ליוצר המקורי שהרשה לנו להשתמש במשחק שלו כדי ללמד רשתות. 🙏</p>
+      תודה גדולה ל-Stefan שהרשה לנו להשתמש במשחק שלו כדי ללמד רשתות. 🙏</p>
       <p><b>נכסים במשחק המקורי:</b> דגמי תלת-ממד: Tripo P2. ידיים: WebXR Input Profiles (MIT, Amazon). זרועות: MakeHuman (CC0).</p>
-      <p><b>מהדורת הרשתות (תקשוב, יחידה 7):</b> קונסול IOS, שיעורים 23-26, בחנים ומיני-משחקים, לפי "שער לרשת" 2.3 ותוכנית הלימודים. פונטים: Fira (SIL OFL).</p>
+      <p><b>מהדורת הרשתות (תקשוב, יחידה 7):</b> קונסול IOS, שיעורים 23-26, בחנים ומיני-משחקים, לפי "שער לרשת" 2.3 ותוכנית הלימודים. פונטים: Fira, Secular One ו-Alef (SIL OFL).</p>
       <div class="row"><button class="btn" data-close>סגירה</button></div>`);
     wireClose(box);
   }

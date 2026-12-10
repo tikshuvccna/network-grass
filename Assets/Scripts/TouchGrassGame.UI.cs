@@ -54,7 +54,7 @@ public partial class TouchGrassGame
     void Hint(string msg, float time) { hintMsg = msg; hintT = time; hintLife = time; }
 
     int ComboTier => combo >= 100 ? 4 : combo >= 50 ? 3 : combo >= 25 ? 2 : combo >= 10 ? 1 : 0;
-    static readonly string[] StreakWords = { "", "NICE", "GREAT", "SAVAGE", "UNSTOPPABLE" };
+    static readonly string[] StreakWords = { "", "יפה", "מעולה", "פראי", "אין עצירה" };
     static Color ComboCol(int tier) => tier >= 4 ? Hot : tier == 3 ? new Color(1f, 0.55f, 0.15f) : tier == 2 ? Cash : tier == 1 ? Acc : Color.white;
     static readonly string[] Romans = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" };
     static string Roman(int n) => n >= 1 && n <= Romans.Length ? Romans[n - 1] : n.ToString();
@@ -92,7 +92,7 @@ public partial class TouchGrassGame
         }
         lastComboTier = tier;
 
-        if (!pluckHinted && totalMowed >= 6) { pluckHinted = true; Hint("Fill your bag, then walk to the <b>shop</b> to sell", 6f); }
+        if (!pluckHinted && totalMowed >= 6) { pluckHinted = true; Hint("מלאו את התיק ולכו אל ה<b>מתג</b> כדי למכור", 6f); }
     }
 
     void OnSold(long gain)
@@ -100,10 +100,10 @@ public partial class TouchGrassGame
         var from = ScreenPt(stallPos + Vector3.up * 2.6f, out bool on);
         if (!on) from = new Vector2(uiW / 2f, UiH * 0.55f);
         FlyCoins(from, gain, Mathf.Clamp(4 + (int)Mathf.Log(gain + 1, 1.6f), 5, 26));
-        Toasty("BAG SOLD", "+$" + Fmt(gain), IconBaker.Get("icon_coin"), Cash);
+        Toasty("התיק נמכר", "+$" + Fmt(gain), IconBaker.Get("icon_coin"), Cash);
         AddCash(gain);
         bagPunch = 1f;
-        if (!firstSale) { firstSale = true; Hint("Press <b>E</b> at the stall to open the <b>shop</b>", 6f); }
+        if (!firstSale) { firstSale = true; Hint("לחצו <b>E</b> ליד המתג כדי לפתוח את ה<b>קונסול</b>", 6f); }
     }
 
     void OnGold(long v, Vector3 pos)
@@ -136,15 +136,15 @@ public partial class TouchGrassGame
         var from = ScreenPt(pos + Vector3.up * 0.4f, out bool on);
         if (!on) from = new Vector2(uiW / 2f, UiH / 2f);
         FlyCoins(from, value, Mathf.Clamp(6 + (int)Mathf.Log(value, 2f), 6, 22));
-        Toasty("ITEM FOUND  " + findsFound + "/" + findsTotal + "   <color=" + CashHex + ">+$" + Fmt(value) + "</color>", label.ToUpperInvariant(), IconBaker.Get(model), Cyan);
+        Toasty("נמצא פריט  " + findsFound + "/" + findsTotal + "   <color=" + CashHex + ">+$" + Fmt(value) + "</color>", label.ToUpperInvariant(), IconBaker.Get(model), Cyan);
         MergeCash(value);
         Flash(Cyan, 0.10f);
     }
 
     void OnMilestone(long blades, long bonus)
     {
-        bannerTitle = Fmt(blades) + " BLADES";
-        bannerSub = "+$" + Fmt(bonus) + " BONUS";
+        bannerTitle = Fmt(blades) + " עלים";
+        bannerSub = "בונוס +$" + Fmt(bonus);
         bannerT = 0f;
         Flash(Acc, 0.2f);
         Burst(new Vector2(uiW / 2f, 330f), 70);
@@ -154,7 +154,7 @@ public partial class TouchGrassGame
 
     void OnBagFull()
     {
-        Hint(Packs[packTier].name + " is full! Walk to the <b>shop</b> to sell", 3.2f);
+        Hint(Packs[packTier].name + " מלא! לכו אל ה<b>מתג</b> כדי למכור", 3.2f);
         bagPunch = 1f;
         Flash(Hot, 0.10f);
     }
@@ -162,25 +162,25 @@ public partial class TouchGrassGame
     void OnUnlock(string title, string name, string stat, string icon)
     {
         Color rc; string rn;
-        if (title == "NEW TOOL")
+        if (title == "כלי חדש")
         {
             rc = toolTier >= 4 ? Cash : toolTier >= 2 ? Purple : Cyan;
-            rn = toolTier >= 4 ? "LEGENDARY" : toolTier >= 2 ? "EPIC" : "RARE";
+            rn = toolTier >= 4 ? "אגדי" : toolTier >= 2 ? "אפי" : "נדיר";
             toolPunch = 1f;
         }
-        else if (title == "BETTER PRODUCT") { rc = Purple; rn = "EPIC"; }
-        else { rc = Acc; rn = "UNCOMMON"; }
+        else if (title == "מוצר משופר") { rc = Purple; rn = "אפי"; }
+        else { rc = Acc; rn = "מיוחד"; }
         // past the ride-on mower the rarity ladder gives up too
         switch (name)
         {
-            case "Drone swarm": rc = Hot; rn = "MYTHIC"; break;
-            case "Orbital laser": rc = Cyan; rn = "ORBITAL"; break;
-            case "Black hole": rc = Purple; rn = "FORBIDDEN"; break;
-            case "Cargo zeppelin": rc = Cash; rn = "COLOSSAL"; break;
-            case "Pocket dimension": rc = Purple; rn = "IMPOSSIBLE"; break;
-            case "Grass NFT": rc = Cyan; rn = "SCAM-TIER"; break;
-            case "$GRASS memecoin": rc = Cash; rn = "TO THE MOON"; break;
-            case "Jet boots": rc = Hot; rn = "ILLEGAL"; break;
+            case "נחיל רחפנים": rc = Hot; rn = "מיתולוגי"; break;
+            case "לייזר מהחלל": rc = Cyan; rn = "מסלולי"; break;
+            case "חור שחור": rc = Purple; rn = "אסור"; break;
+            case "צפלין משא": rc = Cash; rn = "ענק"; break;
+            case "מימד כיס": rc = Purple; rn = "בלתי אפשרי"; break;
+            case "NFT של דשא": rc = Cyan; rn = "רמת עוקץ"; break;
+            case "מטבע $GRASS": rc = Cash; rn = "עד הירח"; break;
+            case "מגפי סילון": rc = Hot; rn = "לא חוקי"; break;
         }
         unlockQueue.Enqueue(new Unlock { title = title, name = name, stat = stat, icon = icon, rarity = rc, rarityName = rn });
     }
@@ -371,8 +371,8 @@ public partial class TouchGrassGame
         // bundled fonts first: a browser build has no OS fonts (Fira, SIL OFL, Resources/Fonts/OFL.txt)
         Font Res(string path) => Resources.Load<Font>(path);
         Font Os(int size, params string[] names) { try { return Font.CreateDynamicFontFromOSFont(names, size); } catch { return null; } }
-        fDisp = Res("Fonts/FiraSansExtraCondensed-Black") ?? Os(64, "Tw Cen MT Condensed Extra Bold", "Franklin Gothic Heavy", "Impact", "Arial");
-        fLab = Res("Fonts/FiraSans-Medium") ?? Os(48, "Franklin Gothic Medium", "Segoe UI", "Arial");
+        fDisp = Res("Fonts/SecularOne-Regular") ?? Os(64, "Tw Cen MT Condensed Extra Bold", "Franklin Gothic Heavy", "Impact", "Arial");
+        fLab = Res("Fonts/Alef-Bold") ?? Os(48, "Franklin Gothic Medium", "Segoe UI", "Arial");
     }
 
     GUIStyle S(int size, TextAnchor a = TextAnchor.MiddleLeft, Font f = null)
@@ -445,8 +445,12 @@ public partial class TouchGrassGame
     void Glyph(Rect r, string value, GUIStyle style)
     {
         if (!Repaint || string.IsNullOrEmpty(value)) return;
-        int factor=Mathf.Clamp(Mathf.CeilToInt(1.6f*uiScale),2,4);
-        factor=Mathf.Min(factor,Mathf.Max(1,420/Mathf.Max(style.fontSize,1)));
+        value = Heb.Visual(value);   // Hebrew: right-to-left order for IMGUI
+        // Hebrew fonts have big glyph boxes: keep the oversampled size small so the
+        // dynamic font atlas never overflows (an overflow drops letters as blanks).
+        int factor=Mathf.Clamp(Mathf.CeilToInt(1.25f*uiScale),1,2);
+        factor=Mathf.Min(factor,Mathf.Max(1,160/Mathf.Max(style.fontSize,1)));
+        if(style.font!=null) style.font.RequestCharactersInTexture(StripTags(value),style.fontSize*factor,style.fontStyle);
         var original=GUI.matrix;
         var upright=Matrix4x4.identity;
         upright.m01=activeShear*(style.font==fDisp && style.fontSize>=32 ? .45f : 1f);
@@ -731,12 +735,12 @@ public partial class TouchGrassGame
         var title = new Rect(x, 250, 900, 130);
         Skew(title, Slant, () =>
         {
-            OText(title, "PAUSED", 120, ML, new Color(1f, 1f, 1f, e), 4f, fDisp);
+            OText(title, "עצירה", 120, ML, new Color(1f, 1f, 1f, e), 4f, fDisp);
             Fill(new Rect(title.x + 4, title.yMax + 2, 300 * e, 5), Acc);
         });
         // a standalone build also needs a way out without Alt+F4
-        string[] items = Application.isEditor ? new[] { "RESUME", "REGROW THE HILL", "QUIT TO TITLE" }
-                                              : new[] { "RESUME", "REGROW THE HILL", "QUIT TO TITLE", "QUIT TO DESKTOP" };
+        string[] items = Application.isEditor ? new[] { "המשך", "לגדל מחדש את הגבעה", "למסך הפתיחה" }
+                                              : new[] { "המשך", "לגדל מחדש את הגבעה", "למסך הפתיחה", "יציאה" };
         for (int i = 0; i < items.Length; i++)
         {
             float ie = EaseOutBack(Mathf.Clamp01((pauseT - 0.08f - i * 0.06f) / 0.3f));
@@ -756,8 +760,8 @@ public partial class TouchGrassGame
         Panel(sr, new Color(Glass.r, Glass.g, Glass.b, 0.85f * sa), new Color(Cash.r, Cash.g, Cash.b, sa));
         Skew(sr, Slant, () =>
         {
-            Text(new Rect(sr.x + 30, sr.y + 18, 400, 30), "SESSION", 22, ML, new Color(Cash.r, Cash.g, Cash.b, sa));
-            string[] k = { "BLADES MOWN", "CASH", "FINDS", "TIME ON THE HILL" };
+            Text(new Rect(sr.x + 30, sr.y + 18, 400, 30), "הסשן", 22, ML, new Color(Cash.r, Cash.g, Cash.b, sa));
+            string[] k = { "עלים שנתלשו", "כסף", "מציאות", "זמן על הגבעה" };
             string[] v = { Fmt(totalMowed), "$" + Fmt(System.Math.Max(0, money)), findsFound + " / " + findsTotal, Mathf.FloorToInt(hillT / 60f) + ":" + Mathf.FloorToInt(hillT % 60f).ToString("00") };
             for (int i = 0; i < k.Length; i++)
             {
@@ -770,16 +774,16 @@ public partial class TouchGrassGame
         var st = new Rect(W - 620, 590, 500, 236);
         float ta = Mathf.Clamp01((pauseT - 0.28f) / 0.3f);
         Panel(st, new Color(Glass.r, Glass.g, Glass.b, 0.85f * ta), new Color(Cyan.r, Cyan.g, Cyan.b, ta));
-        Skew(st, Slant, () => Text(new Rect(st.x + 30, st.y + 16, 400, 30), "SETTINGS", 22, ML, new Color(Cyan.r, Cyan.g, Cyan.b, ta)));
-        float ns = SettingSlider(new Rect(st.x + 30, st.y + 58, 440, 44), "MOUSE SENSITIVITY", Settings.Sensitivity, 0.2f, 3f, ta, v => v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "x");
-        float nv = SettingSlider(new Rect(st.x + 30, st.y + 112, 440, 44), "VOLUME", Settings.Volume, 0f, 1f, ta, v => Mathf.RoundToInt(v * 100f) + "%");
+        Skew(st, Slant, () => Text(new Rect(st.x + 30, st.y + 16, 400, 30), "הגדרות", 22, ML, new Color(Cyan.r, Cyan.g, Cyan.b, ta)));
+        float ns = SettingSlider(new Rect(st.x + 30, st.y + 58, 440, 44), "רגישות עכבר", Settings.Sensitivity, 0.2f, 3f, ta, v => v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "x");
+        float nv = SettingSlider(new Rect(st.x + 30, st.y + 112, 440, 44), "עוצמת קול", Settings.Volume, 0f, 1f, ta, v => Mathf.RoundToInt(v * 100f) + "%");
         var inv = new Rect(st.x + 30, st.y + 170, 440, 44);
         Skew(inv, Slant, () =>
         {
-            Text(new Rect(inv.x, inv.y, 300, 40), "INVERT LOOK", 22, ML, new Color(Dim.r, Dim.g, Dim.b, ta));
+            Text(new Rect(inv.x, inv.y, 300, 40), "היפוך מבט", 22, ML, new Color(Dim.r, Dim.g, Dim.b, ta));
             var box = new Rect(inv.xMax - 92, inv.y + 6, 92, 32);
             Fill(box, Settings.InvertY ? new Color(Acc.r, Acc.g, Acc.b, ta) : new Color(1f, 1f, 1f, 0.12f * ta));
-            Text(box, Settings.InvertY ? "ON" : "OFF", 22, MC, Settings.InvertY ? new Color(Ink.r, Ink.g, Ink.b, ta) : new Color(1f, 1f, 1f, ta), fDisp);
+            Text(box, Settings.InvertY ? "פועל" : "כבוי", 22, MC, Settings.InvertY ? new Color(Ink.r, Ink.g, Ink.b, ta) : new Color(1f, 1f, 1f, ta), fDisp);
         });
         var ev = Event.current;
         if (ev.type == EventType.MouseDown)
@@ -792,7 +796,7 @@ public partial class TouchGrassGame
         float hx = 120f;
         hx += KeyCap(hx, Hh - 110f, "ESC", e) + 12f;
         var hr = new Rect(hx, Hh - 110f, 300, 34);
-        Skew(hr, Slant, () => OText(hr, "RESUME", 20, ML, new Color(1f, 1f, 1f, e), 1.5f));
+        Skew(hr, Slant, () => OText(hr, "המשך", 20, ML, new Color(1f, 1f, 1f, e), 1.5f));
     }
 
     void DrawScreenFx(float W, float Hh)
@@ -819,7 +823,7 @@ public partial class TouchGrassGame
         var plate = new Rect(cx-302,9,604,182);
         Draw(sSoft,Grow(plate,12f),new Color(.015f,.025f,.035f,.38f));
         Draw(sPanel,plate,new Color(.025f,.045f,.065f,.79f));
-        const string label = "BLADES REMAINING";
+        const string label = "עלי רעש שנשארו";
         float lw = S(21, MC).CalcSize(new GUIContent(label)).x;
         OText(new Rect(cx - 300, 14, 600, 26), label, 21, MC, Color.white, 1f);
         Skew(new Rect(cx - 200, 14, 400, 26), Slant, () =>
@@ -848,11 +852,11 @@ public partial class TouchGrassGame
         var row = new Rect(bar.x, 160, bar.width, 24);
         Skew(row, Slant, () =>
         {
-            OText(row, pct.ToString("F4", CultureInfo.InvariantCulture) + "% CLEARED", 19, ML, Dim, 1f);
+            OText(row, pct.ToString("F4", CultureInfo.InvariantCulture) + "% נוקה", 19, ML, Dim, 1f);
             if (next > 0)
             {
                 long bonus = MilestoneBonus(next);
-                OText(row, "BONUS AT " + Fmt(next) + "   <color=" + CashHex + ">+$" + Fmt(bonus) + "</color>", 19, MR, Color.white, 1.5f);
+                OText(row, "בונוס ב-" + Fmt(next) + "   <color=" + CashHex + ">+$" + Fmt(bonus) + "</color>", 19, MR, Color.white, 1.5f);
             }
         });
     }
@@ -866,7 +870,7 @@ public partial class TouchGrassGame
             Panel(mr, Glass, Cash);
             Skew(mr, Slant, () =>
             {
-                Text(new Rect(mr.x + 86, mr.y + 6, 200, 20), "CASH", 19, ML, Dim);
+                Text(new Rect(mr.x + 86, mr.y + 6, 200, 20), "כסף", 19, ML, Dim);
                 var col = Color.Lerp(Color.white, Cash, 0.3f + 0.7f * moneyPunch);
                 string s = "$" + Fmt(System.Math.Max(0L, (long)System.Math.Round(hudMoney)));
                 var tr = new Rect(mr.x + 84, mr.y + 22, mr.width - 100, 54);
@@ -898,7 +902,7 @@ public partial class TouchGrassGame
             {
                 // big bags get compact numbers, and the count shrinks rather than run over the bag's name
                 string bagName = Packs[packTier].name.ToUpperInvariant();
-                string count = Compact(carried) + " / " + (cap == int.MaxValue ? "INF" : Compact(cap));
+                string count = Compact(carried) + " / " + (cap == int.MaxValue ? "∞" : Compact(cap));
                 float room = br.width - 104 - S(19, ML).CalcSize(new GUIContent(bagName)).x - 14f;
                 float cw = S(28, MR, fDisp).CalcSize(new GUIContent(count)).x;
                 int size = cw > room ? Mathf.Max(18, Mathf.FloorToInt(28f * room / cw)) : 28;
@@ -914,7 +918,7 @@ public partial class TouchGrassGame
             Skew(wr, Slant, () =>
             {
                 Fill(wr, new Color(Hot.r, Hot.g, Hot.b, 0.8f + 0.2f * pulse));
-                Text(wr, "BAG FULL  >>  SELL", 20, MC, Color.white);
+                Text(wr, "התיק מלא: למכירה", 20, MC, Color.white);
             });
         }
 
@@ -922,8 +926,8 @@ public partial class TouchGrassGame
         Panel(fr, new Color(0.025f, 0.04f, 0.07f, 0.88f), Cyan, Slant, 0.3f);
         Skew(fr, Slant, () =>
         {
-            Text(new Rect(fr.x + 18, fr.y, 180, fr.height), "FINDS  <color=#FFFFFF>" + findsFound + "/" + findsTotal + "</color>", 18, ML, Cyan);
-            Text(new Rect(fr.x + 160, fr.y, fr.width - 176, fr.height), "BAG VALUE  <color=" + CashHex + ">$" + Fmt((long)carriedValue) + "</color>", 18, MR, Dim);
+            Text(new Rect(fr.x + 18, fr.y, 180, fr.height), "מציאות  <color=#FFFFFF>" + findsFound + "/" + findsTotal + "</color>", 18, ML, Cyan);
+            Text(new Rect(fr.x + 160, fr.y, fr.width - 176, fr.height), "שווי התיק  <color=" + CashHex + ">$" + Fmt((long)carriedValue) + "</color>", 18, MR, Dim);
         });
     }
 
@@ -941,10 +945,10 @@ public partial class TouchGrassGame
             Fill(new Rect(r.x+2,r.y+5,3,r.height-10),Acc);
             var dia = new Vector2(r.x + 20, r.y + 19);
             Rot(dia, 45f, () => Fill(new Rect(dia.x - 6, dia.y - 6, 12, 12), ready ? Color.Lerp(Acc, Color.white, pulse) : Acc));
-            Text(new Rect(r.x + 36, r.y + 6, 200, 26), "OBJECTIVE", 20, ML, Acc);
+            Text(new Rect(r.x + 36, r.y + 6, 200, 26), "משימה", 20, ML, Acc);
             Fill(new Rect(r.x + 150, r.y + 19, 148, 1.5f), new Color(Acc.r, Acc.g, Acc.b, 0.45f));
             Icon(new Rect(r.x + 8, r.y + 34, 76, 76), IconBaker.Get(icon));
-            string verb = row == 0 ? "UNLOCK " : "UPGRADE ";
+            string verb = row == 0 ? "לפתוח: " : "לשדרג: ";
             OText(new Rect(r.x + 92, r.y + 32, r.width - 100, 38), verb + name.ToUpperInvariant(), 32, ML, Color.white, 1.5f, fDisp);
             var bar = new Rect(r.x + 94, r.y + 76, 174, 8);
             Fill(bar, new Color(1f, 1f, 1f, 0.14f));
@@ -955,10 +959,10 @@ public partial class TouchGrassGame
             Text(new Rect(bar.xMax + 10, r.y + 67, r.xMax-bar.xMax-24, 24), "$" + Compact(System.Math.Min(money, price)) + " / $" + Compact(price), 18, ML, Color.white);
             string status; Color sc;
             int dist = Mathf.RoundToInt(Vector3.Distance(PlayerPos, stallPos));
-            if (row == 0 && !WebBridge.ToolOpen(PurchasedToolTier + 1)) { status = "LESSON " + (23 + WebBridge.LessonForTool(PurchasedToolTier + 1)) + " NEEDED  -  SWITCH OR [L]"; sc = Cyan; }
-            else if (ready) { status = ">> READY  -  RETURN TO SWITCH  " + dist + " M"; sc = Color.Lerp(Acc, Color.white, pulse * 0.6f); }
-            else if (afterSale) { status = "SELL YOUR BAG TO AFFORD IT"; sc = Cash; }
-            else { status = "EARN $" + Fmt(price - money) + " MORE"; sc = Dim; }
+            if (row == 0 && !WebBridge.ToolOpen(PurchasedToolTier + 1)) { status = "צריך את שיעור " + (23 + WebBridge.LessonForTool(PurchasedToolTier + 1)) + "  (מקש L)"; sc = Cyan; }
+            else if (ready) { status = "מוכן! חזרו למתג, " + dist + " מטר"; sc = Color.Lerp(Acc, Color.white, pulse * 0.6f); }
+            else if (afterSale) { status = "מכרו את התיק כדי שיהיה מספיק"; sc = Cash; }
+            else { status = "חסרים עוד $" + Fmt(price - money); sc = Dim; }
             Text(new Rect(r.x + 94, r.y + 90, 360, 24), status, 19, ML, sc);
             if (ready) Brackets(Grow(r, 4f), new Color(Acc.r, Acc.g, Acc.b, 0.4f + 0.5f * pulse), 16f, 2f);
         });
@@ -980,13 +984,13 @@ public partial class TouchGrassGame
                 float tx = r.x + 196;
                 var tag = new Rect(tx, r.y + 12, 74, 26);
                 Fill(tag, Acc);
-                Text(tag, "MK " + Roman(toolTier + 1), 18, MC, Ink);
+                Text(tag, "דגם " + (toolTier + 1), 18, MC, Ink);
                 for (int i = 0; i < Tools.Length; i++)
                     Fill(new Rect(tag.xMax + 14 + i * 15, r.y + 22, 11, 6), i <= toolTier ? Acc : new Color(1f, 1f, 1f, 0.18f));
                 OText(new Rect(tx, r.y + 40, r.width - 200, 44), t.name.ToUpperInvariant(), 40, ML, Color.white, 2f, fDisp);
-                string big = t.special == 1 ? "x" + DroneCount : t.special == 2 ? Mathf.RoundToInt(t.radius) + " M" : t.special == 3 ? "1" : t.auto ? "AUTO" : Fmt(t.count);
-                string unit = t.special == 1 ? "AIR SUPPORT" : t.special == 2 ? "STRIKE RADIUS" : t.special == 3 ? (holeActive ? "IN PROGRESS" : "BUTTON. DO NOT PRESS") :
-                    t.auto ? (toolTier == 5 ? "WIDE STRIP" : "STRIP MOWER") : toolTier == 0 ? "BLADE / PLUCK" : toolTier == 3 ? "BLADES / SWING" : "BLADES / SNIP";
+                string big = t.special == 1 ? "x" + DroneCount : t.special == 2 ? Mathf.RoundToInt(t.radius) + " מ'" : t.special == 3 ? "1" : t.auto ? "אוטו'" : Fmt(t.count);
+                string unit = t.special == 1 ? "סיוע אווירי" : t.special == 2 ? "רדיוס פגיעה" : t.special == 3 ? (holeActive ? "בפעולה" : "כפתור. לא ללחוץ") :
+                    t.auto ? (toolTier == 5 ? "פס רחב" : "מכסחת פס") : toolTier == 0 ? "עלה בתלישה" : toolTier == 3 ? "עלים בהנפה" : "עלים בגזירה";
                 float bw = S(52, ML, fDisp).CalcSize(new GUIContent(big)).x;
                 OText(new Rect(tx, r.y + 82, bw + 10, 50), big, 52, ML, Acc, 2f, fDisp);
                 Text(new Rect(tx + bw + 12, r.y + 100, 220, 26), unit, 17, ML, Dim);
@@ -1001,8 +1005,8 @@ public partial class TouchGrassGame
         Rot(ic.center, -12f, () => Icon(ic, IconBaker.Get(t.icon)));
     }
 
-    static readonly string[] BasicKeys = { "WASD", "MOVE", "SHIFT", "SPRINT", "LMB", "MOW", "TAB", "OVERVIEW" };
-    static readonly string[] ToolKeys = { "WASD", "MOVE", "SHIFT", "SPRINT", "LMB", "MOW", "1-9 / WHEEL", "TOOLS", "TAB", "OVERVIEW" };
+    static readonly string[] BasicKeys = { "WASD", "הליכה", "SHIFT", "ריצה", "קליק", "תלישה", "TAB", "מבט על", "L", "שיעורים" };
+    static readonly string[] ToolKeys = { "WASD", "הליכה", "SHIFT", "ריצה", "קליק", "תלישה", "1-9", "כלים", "TAB", "מבט על", "L", "שיעורים" };
 
     void DrawKeyHints(float W, float Hh, float a)
     {
@@ -1011,13 +1015,15 @@ public partial class TouchGrassGame
         for (int i = 0; i < p.Length; i += 2)
             total += Mathf.Max(34f, S(17, MC).CalcSize(new GUIContent(p[i])).x + 20f) + 10f + S(18).CalcSize(new GUIContent(p[i + 1])).x + 26f;
         float x = W / 2f - (total - 26f) / 2f, y = Hh - 60f;
-        for (int i = 0; i < p.Length; i += 2)
+        // right to left: the first pair sits on the right, each label to the left of its key
+        for (int i = p.Length - 2; i >= 0; i -= 2)
         {
-            x += KeyCap(x, y, p[i], a) + 10f;
             float lw = S(18).CalcSize(new GUIContent(p[i + 1])).x;
             var r = new Rect(x, y, lw + 4, 34);
-            Skew(r, Slant, () => OText(r, p[i + 1], 18, ML, new Color(1f, 1f, 1f, a), 1.5f));
-            x += lw + 26f;
+            string lab = p[i + 1];
+            Skew(r, Slant, () => OText(r, lab, 18, ML, new Color(1f, 1f, 1f, a), 1.5f));
+            x += lw + 10f;
+            x += KeyCap(x, y, p[i], a) + 26f;
         }
     }
 
@@ -1062,7 +1068,7 @@ public partial class TouchGrassGame
         var lr = new Rect(c.x + 74, c.y + 2, 260, 24);
         Skew(lr, Slant, () =>
         {
-            OText(lr, "COMBO  " + combo, 18, ML, Color.white, 1.5f);
+            OText(lr, "רצף  " + combo, 18, ML, Color.white, 1.5f);
             var bar = new Rect(lr.x, lr.yMax + 4, 160, 5);
             Fill(Grow(bar, 1f), new Color(0f, 0f, 0f, 0.55f));
             float left = Mathf.Clamp01(1f - comboTimer / ComboWindow);
@@ -1140,7 +1146,7 @@ public partial class TouchGrassGame
         });
         Text(new Rect(at.x - 20, at.y - 20, 40, 40), tuft ? "!" : "$", 22, MC, col, fDisp);
         var lr = new Rect(at.x - 120, at.y + 24, 240, 26);
-        Skew(lr, Slant, () => OText(lr, (tuft ? "LAST TUFT  " : full ? "SELL  " : "SWITCH  ") + "<color=#DDE6F0>" + dist + " M</color>", 20, MC, col, 1.5f));
+        Skew(lr, Slant, () => OText(lr, (tuft ? "גוש אחרון  " : full ? "מכירה  " : "המתג  ") + "<color=#DDE6F0>" + dist + " מ'</color>", 20, MC, col, 1.5f));
         if (!on)
         {
             var ap = at + dir * 44f;
@@ -1203,7 +1209,7 @@ public partial class TouchGrassGame
         {
             Fill(new Rect(band.x, band.y, band.width * wipe, band.height), new Color(Acc.r, Acc.g, Acc.b, a));
             Fill(new Rect(band.x + band.width * wipe - 8, band.y, 8, band.height), new Color(1f, 1f, 1f, a * (1f - wipe)));
-            Text(band, "MILESTONE  REACHED", 24, MC, new Color(Ink.r, Ink.g, Ink.b, a * wipe));
+            Text(band, "אבן דרך!", 24, MC, new Color(Ink.r, Ink.g, Ink.b, a * wipe));
         });
         float slam = EaseOut(Mathf.Clamp01((t - 0.06f) / 0.22f));
         float ta = a * Mathf.Clamp01((t - 0.06f) / 0.1f);
@@ -1258,7 +1264,7 @@ public partial class TouchGrassGame
         Scaled(c, pop, () => Rot(c, (1f - EaseOut(t / 0.6f)) * -25f, () => Icon(new Rect(c.x - 160, c.y - 160, 320, 320), IconBaker.Get(unlockNow.icon), a)));
 
         float yy = c.y + 168f;
-        string head = unlockNow.title + "  UNLOCKED";
+        string head = unlockNow.title + "  נפתח";
         float hw = S(26, MC).CalcSize(new GUIContent(head)).x;
         var hr = new Rect(c.x - 400, yy, 800, 32);
         Skew(hr, Slant, () =>
@@ -1292,7 +1298,7 @@ public partial class TouchGrassGame
         {
             OText(new Rect(hr.x, hr.y, 760, 104), "Hill#", 112, ML, Color.white, 3f, fDisp);
             Fill(new Rect(hr.x + 6, hr.y + 106, 120, 4), Acc);
-            Text(new Rect(hr.x + 140, hr.y + 96, 640, 24), "SWITCH CONSOLE  //  NEW TOOLS NEED AN IOS COMMAND", 20, ML, Dim);
+            Text(new Rect(hr.x + 140, hr.y + 96, 640, 24), "קונסול המתג  //  כלי חדש = פקודת IOS", 20, ML, Dim);
         });
 
         var wr = new Rect(W - left - 360, 84, 360, 76);
@@ -1300,7 +1306,7 @@ public partial class TouchGrassGame
         DrawCoin(new Rect(wr.x + 8, wr.y + 6, 64, 64));
         Skew(wr, Slant, () =>
         {
-            Text(new Rect(wr.x + 86, wr.y + 6, 200, 20), "CASH", 19, ML, Dim);
+            Text(new Rect(wr.x + 86, wr.y + 6, 200, 20), "כסף", 19, ML, Dim);
             OText(new Rect(wr.x + 84, wr.y + 22, wr.width - 100, 54), "$" + Fmt(System.Math.Max(0L, (long)System.Math.Round(hudMoney))), 50, ML, Color.white, 2f, fDisp);
         });
 
@@ -1310,26 +1316,26 @@ public partial class TouchGrassGame
         float X(int i) => x0 + i * (cw + gap);
 
         var t1 = PurchasedToolTier + 1 < Tools.Length ? Tools[PurchasedToolTier + 1] : null;
-        ShopCard(new Rect(X(0), y0, cw, ch), 0, "TOOL", Acc, PurchasedToolTier, Tools.Length, Tools[PurchasedToolTier].name, t1?.name,
+        ShopCard(new Rect(X(0), y0, cw, ch), 0, "כלי", Acc, PurchasedToolTier, Tools.Length, Tools[PurchasedToolTier].name, t1?.name,
             t1?.icon ?? Tools[PurchasedToolTier].icon, t1?.stat, Tools[PurchasedToolTier].stat, t1?.price ?? 0);
         bool p1 = packTier + 1 < Packs.Length;
-        ShopCard(new Rect(X(1), y0, cw, ch), 1, "BAG", Cash, packTier, Packs.Length, Packs[packTier].name, p1 ? Packs[packTier + 1].name : null,
+        ShopCard(new Rect(X(1), y0, cw, ch), 1, "תיק", Cash, packTier, Packs.Length, Packs[packTier].name, p1 ? Packs[packTier + 1].name : null,
             p1 ? Packs[packTier + 1].icon : Packs[packTier].icon, p1 ? HoldsText(Packs[packTier + 1].cap) : null,
             HoldsText(Packs[packTier].cap), p1 ? Packs[packTier + 1].price : 0);
         bool v1 = valueTier + 1 < Values.Length;
-        ShopCard(new Rect(X(2), y0, cw, ch), 2, "PRODUCT", Purple, valueTier, Values.Length, Values[valueTier].name, v1 ? Values[valueTier + 1].name : null,
-            v1 ? Values[valueTier + 1].icon : Values[valueTier].icon, v1 ? "$" + Values[valueTier + 1].mult + " per blade" : null,
-            "$" + Values[valueTier].mult + " per blade", v1 ? Values[valueTier + 1].price : 0);
+        ShopCard(new Rect(X(2), y0, cw, ch), 2, "מוצר", Purple, valueTier, Values.Length, Values[valueTier].name, v1 ? Values[valueTier + 1].name : null,
+            v1 ? Values[valueTier + 1].icon : Values[valueTier].icon, v1 ? "$" + Values[valueTier + 1].mult + " לעלה" : null,
+            "$" + Values[valueTier].mult + " לעלה", v1 ? Values[valueTier + 1].price : 0);
         bool s1 = shoeTier + 1 < Shoes.Length;
-        ShopCard(new Rect(X(3), y0, cw, ch), 3, "SHOES", Cyan, shoeTier, Shoes.Length, Shoes[shoeTier].name, s1 ? Shoes[shoeTier + 1].name : null,
+        ShopCard(new Rect(X(3), y0, cw, ch), 3, "נעליים", Cyan, shoeTier, Shoes.Length, Shoes[shoeTier].name, s1 ? Shoes[shoeTier + 1].name : null,
             s1 ? Shoes[shoeTier + 1].icon : Shoes[shoeTier].icon,
-            s1 ? "Walk " + Mathf.RoundToInt((Shoes[shoeTier + 1].speed / Shoes[shoeTier].speed - 1f) * 100f) + "% faster" : null,
+            s1 ? "הליכה מהירה ב-" + Mathf.RoundToInt((Shoes[shoeTier + 1].speed / Shoes[shoeTier].speed - 1f) * 100f) + "%" : null,
             Shoes[shoeTier].name, s1 ? Shoes[shoeTier + 1].price : 0);
 
         float kx = W / 2f - 70f;
         kx += KeyCap(kx, y0 + ch + 36f, "E", 1f) + 12f;
         var cr = new Rect(kx, y0 + ch + 36f, 200, 34);
-        Skew(cr, Slant, () => OText(cr, "CLOSE", 20, ML, Color.white, 1.5f));
+        Skew(cr, Slant, () => OText(cr, "סגירה", 20, ML, Color.white, 1.5f));
     }
 
     void ShopCard(Rect r, int row, string cat, Color cc, int tier, int tiers, string current, string next, string icon, string stat, string now, long price)
@@ -1353,40 +1359,40 @@ public partial class TouchGrassGame
             Fill(new Rect(rr.x, rr.y, rr.width, 5f), cc);
             if (hover) Brackets(Grow(rr, 6f), cc, 24f, 3f);
             Text(new Rect(rr.x + 24, rr.y + 18, 200, 26), cat, 21, ML, cc);
-            Text(new Rect(rr.x + 24, rr.y + 18, rr.width - 48, 26), max ? "MK " + Roman(tier + 1) : "MK " + Roman(tier + 1) + "  >  <color=#FFFFFF>MK " + Roman(tier + 2) + "</color>", 18, MR, Dim);
+            Text(new Rect(rr.x + 24, rr.y + 18, rr.width - 48, 26), max ? "דרגה " + (tier + 1) : "דרגה " + (tier + 1) + "  ←  <color=#FFFFFF>" + (tier + 2) + "</color>", 18, MR, Dim);
             var ic = new Rect(rr.center.x - 120, rr.y + 56 + bob, 240, 240);
             Stretch(Grow(ic, 12f), tGlow, new Color(cc.r, cc.g, cc.b, 0.18f));
             Icon(ic, IconBaker.Get(icon));
             string title=(max ? current : next).ToUpperInvariant();
             OText(new Rect(rr.x + 16, rr.y + 300, rr.width - 32, 56),title,FitLabel(title,rr.width-40,46,fDisp),MC,Color.white,2f,fDisp);
             Segments(new Rect(rr.center.x - 100, rr.y + 364, 200, 8), tiers, (tier + 1f) / tiers, cc, new Color(1f, 1f, 1f, 0.12f), 5f, 0f);
-            string description=max ? "FULLY UPGRADED" : stat.ToUpperInvariant();
+            string description=max ? "שודרג עד הסוף" : stat.ToUpperInvariant();
             Text(new Rect(rr.x+16,rr.y+388,rr.width-32,30),description,FitLabel(description,rr.width-44,23,fLab),MC,Color.white);
-            if (!max) Text(new Rect(rr.x + 16, rr.y + 418, rr.width - 32, 24), "NOW: " + now.ToUpperInvariant(), 17, MC, Dim);
+            if (!max) Text(new Rect(rr.x + 16, rr.y + 418, rr.width - 32, 24), "עכשיו: " + now.ToUpperInvariant(), 17, MC, Dim);
             if (max)
             {
                 Draw(sPanel, btn, new Color(Cash.r, Cash.g, Cash.b, 0.14f));
                 Brackets(btn, Cash, 14f, 2f);
-                Text(btn, "MAXED OUT", 32, MC, Cash, fDisp);
+                Text(btn, "מקסימום", 32, MC, Cash, fDisp);
             }
             else if (gated)
             {
                 Draw(sPanel, btn, hover ? Color.white : Cyan);
-                Text(new Rect(btn.x, btn.y + 2, btn.width, 40), "LESSON " + (23 + WebBridge.LessonForTool(tier + 1)) + " FIRST", 32, MC, Ink, fDisp);
-                Text(new Rect(btn.x, btn.y + 40, btn.width, 22), "CLICK TO OPEN THE LESSON", 16, MC, Ink);
+                Text(new Rect(btn.x, btn.y + 2, btn.width, 40), "קודם שיעור " + (23 + WebBridge.LessonForTool(tier + 1)), 32, MC, Ink, fDisp);
+                Text(new Rect(btn.x, btn.y + 40, btn.width, 22), "לחצו כדי לפתוח את השיעור", 16, MC, Ink);
             }
             else if (afford)
             {
                 float g = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
                 Stretch(Grow(btn, 22f), tGlow, new Color(cc.r, cc.g, cc.b, 0.25f + 0.2f * g));
                 Draw(sPanel, btn, hovBtn ? Color.white : Acc);
-                Text(btn, (row == 0 && WebBridge.Active ? "CONSOLE  $" : "BUY    $") + Fmt(price), 36, MC, Ink, fDisp);
+                Text(btn, (row == 0 && WebBridge.Active ? "לקונסול  $" : "קנייה  $") + Fmt(price), 36, MC, Ink, fDisp);
             }
             else
             {
                 Draw(sPanel, btn, new Color(1f, 1f, 1f, 0.07f));
                 Text(new Rect(btn.x, btn.y + 4, btn.width, 38), "$" + Fmt(price), 34, MC, new Color(1f, 1f, 1f, 0.45f), fDisp);
-                Text(new Rect(btn.x, btn.y + 40, btn.width, 22), "NEED $" + Fmt(price - money) + " MORE", 16, MC, Hot);
+                Text(new Rect(btn.x, btn.y + 40, btn.width, 22), "חסרים עוד $" + Fmt(price - money), 16, MC, Hot);
             }
         });
         if ((afford || gated) && GUI.Button(hit, GUIContent.none, GUIStyle.none))
@@ -1402,12 +1408,12 @@ public partial class TouchGrassGame
         Skew(r, Slant, () =>
         {
             Brackets(Grow(r, 6f), new Color(Acc.r, Acc.g, Acc.b, 0.8f), 14f, 2f);
-            OText(r, "TACTICAL OVERVIEW", 26, ML, Acc, 1.5f);
+            OText(r, "מבט על", 26, ML, Acc, 1.5f);
         });
         float x = W / 2f - 120f;
         x += KeyCap(x, Hh - 76f, "TAB", 1f) + 12f;
         var lr = new Rect(x, Hh - 76f, 260, 34);
-        Skew(lr, Slant, () => OText(lr, "BACK TO MOWING", 20, ML, Color.white, 1.5f));
+        Skew(lr, Slant, () => OText(lr, "חזרה לדשא", 20, ML, Color.white, 1.5f));
     }
 
     // ---------------------------------------------------------------- the drive in
@@ -1430,16 +1436,16 @@ public partial class TouchGrassGame
             var r1 = new Rect(110, y, 900, 44);
             var r2 = new Rect(112, y + 46, 900, 30);
             Fill(new Rect(110, y - 10, 70 * ca, 3), new Color(Acc.r, Acc.g, Acc.b, ca));
-            OText(r1, "SONOMA COUNTY, CALIFORNIA", 34, ML, new Color(1f, 1f, 1f, ca), 1.5f, fDisp);
-            OText(r2, "JANUARY 1996", 22, ML, new Color(Dim.r, Dim.g, Dim.b, ca), 1.2f);
+            OText(r1, "מחוז סונומה, קליפורניה", 34, ML, new Color(1f, 1f, 1f, ca), 1.5f, fDisp);
+            OText(r2, "ינואר 1996", 22, ML, new Color(Dim.r, Dim.g, Dim.b, ca), 1.2f);
         }
         float sa = Mathf.Clamp01((t - 1.2f) / 0.5f) * bars * 0.8f;
         if (sa > 0.01f)
         {
             float x = W - 250f, y = Hh - Mathf.Max(bh, 60f) + Mathf.Max(0f, (bh - 34f) * 0.5f);
-            x += KeyCap(x, y, "ANY KEY", sa, 30f) + 10f;
+            x += KeyCap(x, y, "כל מקש", sa, 30f) + 10f;
             var lr = new Rect(x, y, 120, 30);
-            Skew(lr, Slant, () => Text(lr, "SKIP", 18, ML, new Color(1f, 1f, 1f, sa)));
+            Skew(lr, Slant, () => Text(lr, "דילוג", 18, ML, new Color(1f, 1f, 1f, sa)));
         }
         if (t < 1.0f) Fill(new Rect(0, 0, W, Hh), new Color(0f, 0f, 0f, 1f - EaseOut(t / 1.0f)));
     }
@@ -1464,14 +1470,14 @@ public partial class TouchGrassGame
         {
             Skew(l1, Slant, () =>
             {
-                Split(l1, "TOUCH", 120, MC, 1f - slam, a, fDisp);
-                OText(l1, "TOUCH", 120, MC, new Color(1f, 1f, 1f, a), 4f, fDisp);
+                Split(l1, "NETWORK GRASS", 120, MC, 1f - slam, a, fDisp);
+                OText(l1, "NETWORK GRASS", 120, MC, new Color(1f, 1f, 1f, a), 4f, fDisp);
             });
             Skew(l2, Slant, () =>
             {
-                Glow(l2, "GRASS", 250, MC, new Color(Acc.r, Acc.g, Acc.b, a), 9f, fDisp);
-                Split(l2, "GRASS", 250, MC, 1f - slam, a, fDisp);
-                OText(l2, "GRASS", 250, MC, new Color(Acc.r, Acc.g, Acc.b, a), 6f, fDisp);
+                Glow(l2, "דשא ברשת", 250, MC, new Color(Acc.r, Acc.g, Acc.b, a), 9f, fDisp);
+                Split(l2, "דשא ברשת", 250, MC, 1f - slam, a, fDisp);
+                OText(l2, "דשא ברשת", 250, MC, new Color(Acc.r, Acc.g, Acc.b, a), 6f, fDisp);
             });
         });
         // a light sweep across the lettering every few seconds
@@ -1489,17 +1495,17 @@ public partial class TouchGrassGame
         });
         float ta = Mathf.Clamp01((t - 0.9f) / 0.4f);
         var tag = new Rect(cx - 700, 832, 1400, 44);
-        Skew(tag, Slant, () => OText(tag, "ONE HILL.   921 167 BLADES OF NOISE.   <color=" + AccHex + ">ONE CONSOLE.</color>", 30, MC, new Color(1f, 1f, 1f, ta), 1.5f));
+        Skew(tag, Slant, () => OText(tag, "גבעה אחת.   921 167 עלי רעש.   <color=" + AccHex + ">קונסול אחד.</color>", 30, MC, new Color(1f, 1f, 1f, ta), 1.5f));
 
         var start = new Rect(cx - 162f, 916f, 324f, 72f);
         bool hover = start.Contains(Event.current.mousePosition);
         Panel(start, hover ? Color.white : Acc, new Color(1f, 1f, 1f, .85f));
-        Text(start, "START", 40, MC, Ink, fDisp);
+        Text(start, "התחלה", 40, MC, Ink, fDisp);
         if (GUI.Button(start, GUIContent.none, GUIStyle.none)) BeginFromMenu();
 
         // edition corner tags
         var bl = new Rect(40, Hh - 54, 600, 28);
-        Skew(bl, Slant, () => Text(bl, "NETWORKS EDITION  //  UNIT 7: CISCO IOS", 18, ML, new Color(Dim.r, Dim.g, Dim.b, 0.7f * a)));
+        Skew(bl, Slant, () => Text(bl, "תקשוב · יחידה 7 · ציוד סיסקו ו-IOS", 18, ML, new Color(Dim.r, Dim.g, Dim.b, 0.7f * a)));
         var br = new Rect(W - 640, Hh - 54, 600, 28);
         Skew(br, Slant, () => Text(br, "Hill> enable", 18, MR, new Color(Dim.r, Dim.g, Dim.b, 0.7f * a)));
 
@@ -1517,7 +1523,7 @@ public partial class TouchGrassGame
                 float fade = Mathf.Clamp01((t - 10.2f) * 2f);
                 var r = new Rect(40, Hh - 64, 270, 37);
                 Fill(r, new Color(.035f,.045f,.04f,.68f*fade));
-                Text(r, "R   REGROW THE HILL", 19, MC, new Color(1,1,1,.88f*fade));
+                Text(r, "R   לגדל מחדש את הגבעה", 19, MC, new Color(1,1,1,.88f*fade));
             }
             return;
         }
@@ -1532,18 +1538,18 @@ public partial class TouchGrassGame
         Skew(band, Slant, () =>
         {
             Fill(new Rect(band.x, band.y, band.width * wipe, band.height), new Color(Acc.r, Acc.g, Acc.b, a));
-            Text(band, "MISSION  COMPLETE", 28, MC, new Color(Ink.r, Ink.g, Ink.b, a * wipe));
+            Text(band, "המשימה הושלמה", 28, MC, new Color(Ink.r, Ink.g, Ink.b, a * wipe));
         });
         float slam = EaseOut(Mathf.Clamp01((t - 0.15f) / 0.3f));
         var tr = new Rect(cx - 800, 390, 1600, 180);
         Scaled(new Vector2(cx, tr.center.y), Mathf.Lerp(2f, 1f, slam), () => Skew(tr, Slant, () =>
         {
-            Glow(tr, "HILL CLEARED", 170, MC, Acc, 6f, fDisp);
-            Split(tr, "HILL CLEARED", 170, MC, 1f - slam, a, fDisp);
-            OText(tr, "HILL CLEARED", 170, MC, new Color(1f, 1f, 1f, a * slam), 4f, fDisp);
+            Glow(tr, "הגבעה נקייה", 170, MC, Acc, 6f, fDisp);
+            Split(tr, "הגבעה נקייה", 170, MC, 1f - slam, a, fDisp);
+            OText(tr, "הגבעה נקייה", 170, MC, new Color(1f, 1f, 1f, a * slam), 4f, fDisp);
         }));
         var sr = new Rect(cx - 800, 580, 1600, 40);
-        string stats = Fmt(field.Total) + " BLADES   //   <color=" + CashHex + ">$" + Fmt(money) + "</color>   //   " + goldFound + " GOLDEN TUFTS   //   " + findsFound + "/" + findsTotal + " FINDS";
+        string stats = Fmt(field.Total) + " עלים   //   <color=" + CashHex + ">$" + Fmt(money) + "</color>   //   " + goldFound + " גושי זהב   //   " + findsFound + "/" + findsTotal + " מציאות";
         Skew(sr, Slant, () => OText(sr, stats, 28, MC, new Color(1f, 1f, 1f, a * slam), 1.5f));
     }
 }

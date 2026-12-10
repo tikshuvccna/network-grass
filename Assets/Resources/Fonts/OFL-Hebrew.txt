@@ -1,0 +1,5 @@
+Hebrew fonts in this folder, both under the SIL Open Font License 1.1 (full text in OFL.txt):
+- Secular One: Copyright 2016 The Secular One Project Authors (https://github.com/googlefonts/secular).
+  Modified for this game: OpenType layout tables (GPOS, GSUB, GDEF) removed and the family renamed
+  "Secular One NK", because the game lays out Hebrew right to left itself.
+- Alef: Copyright (c) 2012, HaGilda & Mushon (http://alef.hagilda.com), unmodified.

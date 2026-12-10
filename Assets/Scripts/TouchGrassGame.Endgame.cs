@@ -447,7 +447,7 @@ public partial class TouchGrassGame
                 lastPatchByHand = true;
                 toolTier = 0;
                 BuildToolModel();
-                Hint("One tuft left. Finish it with your tweezers", 7f);
+                Hint("נשאר גוש אחד. סיימו אותו עם הפינצטה", 7f);
             }
             return;
         }

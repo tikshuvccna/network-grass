@@ -18,48 +18,48 @@ public partial class TouchGrassGame : MonoBehaviour
 
     public static readonly Tool[] Tools =
     {
-        new Tool { name = "Tweezers",      icon = "tweezers",      sfx = "pluck",  stat = "1 blade per pluck",   price = 0,     count = 1,     radius = 0.35f, cooldown = 0.22f, reach = 2.6f },
-        new Tool { name = "Nail scissors", icon = "nail_scissors", sfx = "snip",   stat = "6 blades per snip",   price = 40,    count = 6,     radius = 0.30f, cooldown = 0.25f, reach = 2.6f },
-        new Tool { name = "Garden shears", icon = "shears",        sfx = "shears", stat = "40 blades per snip",  price = 600,   count = 40,    radius = 0.60f, cooldown = 0.30f, reach = 2.8f },
-        new Tool { name = "Scythe",        icon = "scythe",        sfx = "scythe", stat = "600 blades per swing", price = 6000, count = 600,   radius = 1.60f, cooldown = 0.55f, reach = 3.2f },
-        new Tool { name = "Push mower",    icon = "push_mower",    sfx = "",       stat = "Mows a strip as you walk", price = 60000, count = 99999, radius = 0.31f, cooldown = 0.05f, auto = true },
+        new Tool { name = "פינצטה",      icon = "tweezers",      sfx = "pluck",  stat = "עלה אחד בכל תלישה",   price = 0,     count = 1,     radius = 0.35f, cooldown = 0.22f, reach = 2.6f },
+        new Tool { name = "מספרי ציפורניים", icon = "nail_scissors", sfx = "snip",   stat = "6 עלים בכל גזירה",   price = 40,    count = 6,     radius = 0.30f, cooldown = 0.25f, reach = 2.6f },
+        new Tool { name = "מזמרה", icon = "shears",        sfx = "shears", stat = "40 עלים בכל גזירה",  price = 600,   count = 40,    radius = 0.60f, cooldown = 0.30f, reach = 2.8f },
+        new Tool { name = "חרמש",        icon = "scythe",        sfx = "scythe", stat = "600 עלים בכל הנפה", price = 6000, count = 600,   radius = 1.60f, cooldown = 0.55f, reach = 3.2f },
+        new Tool { name = "מכסחת דחיפה",    icon = "push_mower",    sfx = "",       stat = "מכסחת פס בזמן ההליכה", price = 60000, count = 99999, radius = 0.31f, cooldown = 0.05f, auto = true },
         // you sit on this one: it drives at its own speed (RideSpeed), shoes only help once they are faster
-        new Tool { name = "Ride-on mower", icon = "ride_mower",    sfx = "",       stat = "Wide strip at 36 km/h", price = 250000, count = 99999, radius = 0.46f, cooldown = 0.05f, auto = true },
+        new Tool { name = "מכסחת רכיבה", icon = "ride_mower",    sfx = "",       stat = "פס רחב, 36 קמ\"ש", price = 250000, count = 99999, radius = 0.46f, cooldown = 0.05f, auto = true },
         // the endgame stops pretending: you climb off the mower and let technology do it
-        new Tool { name = "Drone swarm",   icon = "drone",         sfx = "",       stat = "8 drones mow while you hold LMB", price = 2000000, count = 99999, radius = 1.1f, cooldown = 0.08f, auto = true, special = 1 },
+        new Tool { name = "נחיל רחפנים",   icon = "drone",         sfx = "",       stat = "8 רחפנים מכסחים כשמחזיקים קליק", price = 2000000, count = 99999, radius = 1.1f, cooldown = 0.08f, auto = true, special = 1 },
         // past the drones the hill runs out fast: these two are tuned so a third of it is left for the hole
-        new Tool { name = "Orbital laser", icon = "satellite",     sfx = "",       stat = "Burns an 8 m crater from orbit", price = 22000000, count = 9999999, radius = 8f, cooldown = 1.8f, reach = 220f, special = 2 },
-        new Tool { name = "Black hole",    icon = "black_hole",    sfx = "",       stat = "Clears an 18 m radius under the vortex", price = 30000000, count = int.MaxValue, radius = 18f, cooldown = 0.5f, reach = 220f, special = 3 },
+        new Tool { name = "לייזר מהחלל", icon = "satellite",     sfx = "",       stat = "שורף מכתש של 8 מטר מהחלל", price = 22000000, count = 9999999, radius = 8f, cooldown = 1.8f, reach = 220f, special = 2 },
+        new Tool { name = "חור שחור",    icon = "black_hole",    sfx = "",       stat = "מנקה 18 מטר סביב המערבולת", price = 30000000, count = int.MaxValue, radius = 18f, cooldown = 0.5f, reach = 220f, special = 3 },
     };
     public const float RideSpeed = 10f;   // m/s on the ride-on mower
     public static readonly (string name, string icon, long price, int cap)[] Packs =
     {
-        ("Pocket", "icon_pocket", 0, 10), ("Plastic bag", "icon_plastic_bag", 30, 60), ("Sack", "icon_sack", 400, 400),
-        ("Wheelbarrow", "icon_wheelbarrow", 4000, 3000), ("Trailer", "icon_trailer", 35000, 25000), ("Truck", "icon_truck", 180000, 250000),
-        ("Cargo zeppelin", "icon_zeppelin", 1500000, 3000000), ("Pocket dimension", "icon_portal", 8000000, int.MaxValue),
+        ("כיס", "icon_pocket", 0, 10), ("שקית", "icon_plastic_bag", 30, 60), ("שק", "icon_sack", 400, 400),
+        ("מריצה", "icon_wheelbarrow", 4000, 3000), ("נגרר", "icon_trailer", 35000, 25000), ("משאית", "icon_truck", 180000, 250000),
+        ("צפלין משא", "icon_zeppelin", 1500000, 3000000), ("מימד כיס", "icon_portal", 8000000, int.MaxValue),
     };
     public static readonly (string name, string icon, long price, int mult)[] Values =
     {
-        ("Loose grass", "icon_grass", 0, 1), ("Hay bales", "icon_hay", 1500, 2), ("Organic smoothie", "icon_smoothie", 25000, 4),
-        ("Grass NFT", "icon_nft", 800000, 20), ("$GRASS memecoin", "icon_memecoin", 4000000, 100),
+        ("דשא תלוש", "icon_grass", 0, 1), ("חבילות קש", "icon_hay", 1500, 2), ("שייק אורגני", "icon_smoothie", 25000, 4),
+        ("NFT של דשא", "icon_nft", 800000, 20), ("מטבע $GRASS", "icon_memecoin", 4000000, 100),
     };
     public static readonly (string name, string icon, long price, float speed)[] Shoes =
     {
-        ("Sneakers", "icon_sneakers", 0, 4.5f), ("Running shoes", "icon_running", 150, 6f), ("Roller skates", "icon_skates", 3000, 8f),
-        ("Jet boots", "icon_jetboots", 900000, 13f),
+        ("נעלי ספורט", "icon_sneakers", 0, 4.5f), ("נעלי ריצה", "icon_running", 150, 6f), ("גלגיליות", "icon_skates", 3000, 8f),
+        ("מגפי סילון", "icon_jetboots", 900000, 13f),
     };
-    public static string CapText(int cap) => cap == int.MaxValue ? "INF" : Fmt(cap);
-    public static string HoldsText(int cap) => cap == int.MaxValue ? "Holds infinite grass" : "Holds " + Fmt(cap) + " blades";
+    public static string CapText(int cap) => cap == int.MaxValue ? "בלי הגבלה" : Fmt(cap);
+    public static string HoldsText(int cap) => cap == int.MaxValue ? "מכיל דשא בלי הגבלה" : "מכיל " + Fmt(cap) + " עלים";
 
     // Things buried in the grass: cheap ones near the start, valuable ones far away.
     static readonly (string model, string label, long value, int count, float size)[] FindDefs =
     {
-        ("find_paperclip", "Paperclip", 50, 16, 0.45f),
-        ("find_floppy", "Floppy disk", 250, 12, 0.45f),
-        ("find_mouse", "Computer mouse", 1000, 10, 0.5f),
-        ("find_folder", "Yellow folder", 4000, 8, 0.55f),
-        ("find_bin", "Waste bin", 15000, 6, 0.7f),
-        ("find_monitor", "Old monitor", 60000, 4, 0.8f),
+        ("find_paperclip", "מהדק", 50, 16, 0.45f),
+        ("find_floppy", "דיסקט", 250, 12, 0.45f),
+        ("find_mouse", "עכבר מחשב", 1000, 10, 0.5f),
+        ("find_folder", "תיקייה צהובה", 4000, 8, 0.55f),
+        ("find_bin", "פח מחזור", 15000, 6, 0.7f),
+        ("find_monitor", "מסך ישן", 60000, 4, 0.8f),
     };
     class Find { public string label, model; public long value; public Vector3 pos; public GameObject go; public Transform vis; public float phase; }
     readonly List<Find> finds = new List<Find>();
@@ -200,7 +200,7 @@ public partial class TouchGrassGame : MonoBehaviour
         blissBaseRot = blissCam.transform.rotation;
         // a fresh launch opens on the title card; regrowing the hill drops straight back in
         Time.timeScale = 1f;
-        if (skipTitle) { skipTitle = false; introT = 0f; Hint("Hold <b>LMB</b> to pluck grass", 7f); }
+        if (skipTitle) { skipTitle = false; introT = 0f; Hint("החזיקו <b>קליק</b> כדי לתלוש דשא", 7f); }
         else
         {
             // Wait on the landscape until the player starts the drive.
@@ -262,7 +262,7 @@ public partial class TouchGrassGame : MonoBehaviour
         introT = 0f;
         equipT = 0f;
         Sfx.I.Play("whoosh", 0.7f);
-        Hint("Hold <b>LMB</b> to pluck grass", 7f);
+        Hint("החזיקו <b>קליק</b> כדי לתלוש דשא", 7f);
     }
 
     void BakeIcons()
@@ -601,11 +601,11 @@ public partial class TouchGrassGame : MonoBehaviour
             tg.transform.localPosition = new Vector3(0, 1.32f, -1.05f);
             tg.transform.localRotation = Quaternion.Euler(-8f, 0f, 0f);
             var tm = tg.AddComponent<TextMesh>();
-            tm.text = "SWITCH";
+            tm.text = Heb.Visual("מתג");
             tm.fontSize = 96; tm.characterSize = 0.028f;
             tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
             tm.color = Color.white;
-            var f = Resources.Load<Font>("Fonts/FiraSansExtraCondensed-Black") ?? Font.CreateDynamicFontFromOSFont(new[] { "Arial Rounded MT Bold", "Segoe UI Black", "Arial" }, 96);
+            var f = Resources.Load<Font>("Fonts/SecularOne-Regular") ?? Font.CreateDynamicFontFromOSFont(new[] { "Arial Rounded MT Bold", "Segoe UI Black", "Arial" }, 96);
             tm.font = f;
             var sm = new Material(Shader.Find("TouchGrass/Sprite")) { mainTexture = f.material.mainTexture };
             sm.SetFloat("_AlphaOnly", 1f);
@@ -1142,25 +1142,25 @@ public partial class TouchGrassGame : MonoBehaviour
                 toolTier = next;
                 BuildToolModel();
                 WebBridge.Send("bought", toolTier.ToString());
-                OnUnlock("NEW TOOL", Tools[toolTier].name, Tools[toolTier].stat, Tools[toolTier].icon);
-                if (Tools[toolTier].special == 1) Hint("Hold <b>LMB</b>: the swarm mows for you", 6f);
-                if (Tools[toolTier].special == 2) Hint("<b>LMB</b> calls an orbital strike where you look", 6f);
-                if (Tools[toolTier].special == 3) Hint("Aim at a patch and press <b>LMB</b> to clear it", 8f);
+                OnUnlock("כלי חדש", Tools[toolTier].name, Tools[toolTier].stat, Tools[toolTier].icon);
+                if (Tools[toolTier].special == 1) Hint("החזיקו <b>קליק</b>: הנחיל מכסח בשבילכם", 6f);
+                if (Tools[toolTier].special == 2) Hint("<b>קליק</b> מזמין פגיעה מהחלל לאן שמסתכלים", 6f);
+                if (Tools[toolTier].special == 3) Hint("כוונו לחלקה ולחצו <b>קליק</b> כדי לנקות אותה", 8f);
                 break;
             case 1:
                 if (packTier + 1 >= Packs.Length || money < Packs[packTier + 1].price) return false;
                 money -= Packs[++packTier].price;
-                OnUnlock("BIGGER BAG", Packs[packTier].name, HoldsText(Packs[packTier].cap), Packs[packTier].icon);
+                OnUnlock("תיק גדול יותר", Packs[packTier].name, HoldsText(Packs[packTier].cap), Packs[packTier].icon);
                 break;
             case 2:
                 if (valueTier + 1 >= Values.Length || money < Values[valueTier + 1].price) return false;
                 money -= Values[++valueTier].price;
-                OnUnlock("BETTER PRODUCT", Values[valueTier].name, "Every blade sells for $" + Values[valueTier].mult, Values[valueTier].icon);
+                OnUnlock("מוצר משופר", Values[valueTier].name, "כל עלה נמכר ב-$" + Values[valueTier].mult, Values[valueTier].icon);
                 break;
             case 3:
                 if (shoeTier + 1 >= Shoes.Length || money < Shoes[shoeTier + 1].price) return false;
                 money -= Shoes[++shoeTier].price;
-                OnUnlock("NEW SHOES", Shoes[shoeTier].name, "Walk " + Mathf.RoundToInt((Shoes[shoeTier].speed / Shoes[0].speed - 1f) * 100f) + "% faster", Shoes[shoeTier].icon);
+                OnUnlock("נעליים חדשות", Shoes[shoeTier].name, "הליכה מהירה ב-" + Mathf.RoundToInt((Shoes[shoeTier].speed / Shoes[0].speed - 1f) * 100f) + "%", Shoes[shoeTier].icon);
                 break;
             default: return false;
         }

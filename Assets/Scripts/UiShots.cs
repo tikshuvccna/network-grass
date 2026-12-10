@@ -34,7 +34,7 @@ public class UiShots : MonoBehaviour
         for (int i = 0; i < 14; i++) { Call("OnMowed", ahead + Random.insideUnitSphere * 0.5f, 6); yield return null; }
         Call("OnSold", 120L);
         yield return Wait(0.2f);
-        Call("OnFind", "Floppy disk", "find_floppy", 250L, ahead);
+        Call("OnFind", "דיסקט", "find_floppy", 250L, ahead);
         g.combo = 34; Set("comboTimer", 0.2f);
         Call("Hint", "Hold <b>LMB</b> to pluck grass", 4f);
         yield return Wait(0.45f);
@@ -57,7 +57,7 @@ public class UiShots : MonoBehaviour
         // D: unlock reveal
         yield return Wait(2.2f);
         g.toolTier = 2; g.BuildToolModel();
-        Call("OnUnlock", "NEW TOOL", "Garden shears", "40 blades per snip", "shears");
+        Call("OnUnlock", "כלי חדש", "מזמרה", "40 עלים בכל גזירה", "shears");
         yield return Wait(1.0f);
         yield return Shot("ui_d_unlock");
 
