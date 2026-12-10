@@ -1,0 +1,10 @@
+First-person character art
+
+Hands are posed and skinned from the generic WebXR right-hand mesh.
+Source: https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets/profiles/generic-hand
+License: packages/assets/LICENSE.md, included as WebXR-LICENSE.txt.
+Glove pattern, tool-specific finger poses and actions are part of Touch Grass.
+
+The arm cross sections were adapted from the MakeHuman base mesh, explicitly released under CC0 in September 2020.
+Source: https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+Credit: Data Collection AB, Joel Palmius and Jonas Hauquier.

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Touch Grass</title>
+  <link rel="stylesheet" href="tg/style.css">
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+  <!-- loading / story / start -->
+  <div id="boot" class="boot">
+    <div class="boot-card">
+      <div class="boot-term" dir="ltr">
+        <div>System Bootstrap, Version 15.0 &mdash; POST ... <b class="ok">OK</b></div>
+        <div>Loading "flash:hill-universalk9.bin" <span id="boot-dots"></span></div>
+        <div class="bar"><i id="boot-bar"></i></div>
+      </div>
+      <h1><span class="t1">TOUCH</span> <span class="t2">GRASS</span></h1>
+      <div class="sub">מהדורת רשתות · יחידה 7: ציוד סיסקו ו-IOS</div>
+      <p class="story">נשאבתם לתוך רקע שולחן העבודה. הגבעה הירוקה מכוסה ב-921,167 עלי "רעש" שחוסמים את הרשת.
+        תלשו, מכרו, ושדרגו כלים. כל כלי חדש נפתח רק בפקודת <b dir="ltr">IOS</b> אמיתית בקונסול של המתג,
+        והכלים הגדולים מחכים לשיעורים 23-26. נקו את כל הגבעה, שמרו את ההגדרות, ותצאו מהמחשב.</p>
+      <ul class="keys">
+        <li><kbd>WASD</kbd> הליכה</li><li><kbd>עכבר</kbd> מבט</li><li><kbd>קליק</kbd> תלישה</li>
+        <li><kbd>E</kbd> ליד המתג: מכירה וקונסול</li><li><kbd>L</kbd> שיעורים</li><li><kbd>Esc</kbd> עצירה</li>
+      </ul>
+      <button id="boot-go" class="big" disabled>טוען...</button>
+      <div class="small">מומלץ: Chrome או Edge במחשב. המשחק עובר למסך מלא.</div>
+      <div class="small"><button id="boot-credits" class="btn ghost" style="font-size:14px;padding:4px 12px">🙏 קרדיטים ותודה ליוצר המשחק המקורי</button></div>
+    </div>
+  </div>
+
+  <!-- HUD buttons (visible when the mouse is free) -->
+  <div id="hud" class="hud hidden">
+    <button id="btn-lessons" title="שיעורים (L)">📘 שיעורים</button>
+    <button id="btn-full" title="מסך מלא">⛶</button>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <!-- overlay: lessons, console, mini-games -->
+  <div id="ov" class="ov hidden"><div id="ov-box" class="ov-box"></div></div>
+
+  <script>
+    window.TG_UNITY = {
+      loader: "Build/Web.loader.js",
+      config: {
+        dataUrl: "Build/Web.data.unityweb",
+        frameworkUrl: "Build/Web.framework.js.unityweb",
+        codeUrl: "Build/Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Touch Grass",
+        productVersion: "1.0",
+        devicePixelRatio: 1
+      }
+    };
+  </script>
+  <script src="tg/content.js"></script>
+  <script src="tg/console.js"></script>
+  <script src="tg/games.js"></script>
+  <script src="tg/app.js"></script>
+</body>
+</html>

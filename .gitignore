@@ -1,0 +1,13 @@
+/Library/
+/Temp/
+/Logs/
+/Obj/
+/UserSettings/
+*.csproj
+*.sln
+/Builds/
+/build-web.log
+/.playwright-mcp/
+*.pidb
+*.user
+.vs/
