@@ -48,7 +48,8 @@ public partial class TouchGrassGame
     int lastComboTier;
     bool firstSale, pluckHinted;
     float uiScale = 1f, uiW = 1920f;
-    const float UiH = 1080f;
+    // virtual screen height of the HUD; phones use a smaller one so the play HUD draws about 1.5x larger
+    float UiH = 1080f;
 
     // ---------------------------------------------------------------- events from the game
     void Hint(string msg, float time) { hintMsg = msg; hintT = time; hintLife = time; }
@@ -636,6 +637,7 @@ public partial class TouchGrassGame
         if (field == null) return;
         InitUi();
         activeShear = 0f;
+        UiH = WebBridge.TouchDevice && !onIntro && !onTitle && !finished && !paused && !shopOpen ? 720f : 1080f;
         uiScale = Screen.height / UiH;
         GUI.matrix = Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
         uiW = Screen.width / uiScale;
@@ -824,8 +826,10 @@ public partial class TouchGrassGame
         Draw(sSoft,Grow(plate,12f),new Color(.015f,.025f,.035f,.38f));
         Draw(sPanel,plate,new Color(.025f,.045f,.065f,.79f));
         const string label = "עלי רעש שנשארו";
-        float lw = S(21, MC).CalcSize(new GUIContent(label)).x;
-        OText(new Rect(cx - 300, 14, 600, 26), label, 21, MC, Color.white, 1f);
+        bool big = WebBridge.TouchDevice;   // phones: larger, brighter small print
+        int ls = big ? 25 : 21, rs = big ? 22 : 19;
+        float lw = S(ls, MC).CalcSize(new GUIContent(label)).x;
+        OText(new Rect(cx - 300, 12, 600, 28), label, ls, MC, Color.white, big ? 2f : 1f);
         Skew(new Rect(cx - 200, 14, 400, 26), Slant, () =>
         {
             Fill(new Rect(cx - lw / 2f - 56, 26, 40, 3), Acc);
@@ -852,11 +856,11 @@ public partial class TouchGrassGame
         var row = new Rect(bar.x, 160, bar.width, 24);
         Skew(row, Slant, () =>
         {
-            OText(row, pct.ToString("F4", CultureInfo.InvariantCulture) + "% נוקה", 19, ML, Dim, 1f);
+            OText(row, pct.ToString("F4",CultureInfo.InvariantCulture) + "% נוקה", rs, ML, big ? Color.white : Dim, big ? 2f : 1f);
             if (next > 0)
             {
                 long bonus = MilestoneBonus(next);
-                OText(row, "בונוס ב-" + Fmt(next) + "   <color=" + CashHex + ">+$" + Fmt(bonus) + "</color>", 19, MR, Color.white, 1.5f);
+                OText(row, "בונוס ב-" + Fmt(next) + "   <color=" + CashHex + ">+$" + Fmt(bonus) + "</color>", rs, MR, Color.white, big ? 2f : 1.5f);
             }
         });
     }

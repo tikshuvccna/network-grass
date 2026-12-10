@@ -304,16 +304,18 @@
 
   // ---------------------------------------------------------------- touch controls
   const T = { mx: 0, my: 0, lx: 0, ly: 0, fire: false, sprint: false, dirty: true };
+  let touchHinted = false;
   function touchUI() {
     const on = TOUCH && playing && !overlay && !!unity;
     $('#touch').classList.toggle('hidden', !on);
+    if (on && !touchHinted) { touchHinted = true; setTimeout(() => toast('👆 ג׳ויסטיק משמאל: הליכה ופנייה · גררו אצבע על המסך כדי להסתכל · ✋ לתלישה, הסתכלו קצת למטה', 7000), 2500); }
     if (!on) { T.mx = T.my = T.lx = T.ly = 0; T.fire = T.sprint = false; T.dirty = true; $('#knob').style.transform = ''; }
   }
   if (TOUCH) {
     document.body.classList.add('is-touch');
     $('#keys-touch').style.display = ''; $('#keys-pc').style.display = 'none';
     const layer = $('#touch'), joy = $('#joy'), knob = $('#knob'), fire = $('#t-fire');
-    const LOOK = 0.2;                      // degrees per pixel of drag
+    const LOOK = 0.3;                      // degrees per pixel of drag
     const ptr = new Map();                 // pointerId -> { kind, x, y, x0, y0, t0 }
     const joyMove = (p, e) => {
       const r = joy.getBoundingClientRect(), R = r.width / 2;

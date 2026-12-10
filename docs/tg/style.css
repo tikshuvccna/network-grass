@@ -34,7 +34,7 @@ kbd { font-family:var(--mono); background:#132; border:1px solid #2c5; border-ra
 .hud button { background:rgba(6,12,18,.8); color:var(--ink); border:1px solid #2a4a38; border-radius:8px; padding:6px 12px; font-size:15px; }
 .hud button:hover { border-color:var(--lime); }
 .toast { position:fixed; bottom:18%; left:50%; transform:translateX(-50%); z-index:20; background:rgba(6,12,18,.92); border:1px solid var(--lime);
-  color:var(--ink); padding:10px 20px; border-radius:10px; font-size:18px; opacity:0; transition:opacity .3s; pointer-events:none; }
+  color:var(--ink); padding:10px 20px; border-radius:10px; font-size:18px; max-width:88vw; text-align:center; opacity:0; transition:opacity .3s; pointer-events:none; }
 .toast.on { opacity:1; }
 
 /* overlay */

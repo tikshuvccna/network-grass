@@ -848,6 +848,13 @@ public partial class TouchGrassGame : MonoBehaviour
         // look + move
         var look = Settings.Look();
         var mv = In.Move();
+        // phones: the joystick's sideways push turns the player (as well as a small side step),
+        // so one thumb walks in every direction; dragging the screen still looks around
+        if (WebBridge.TouchDevice && toolTier != 5 && !In.sim && Mathf.Abs(In.touchMove.x) > 0.05f)
+        {
+            yaw += In.touchMove.x * 100f * dt;
+            mv.x -= In.touchMove.x * 0.65f;
+        }
         if (toolTier == 5)
         {
             float target = mv.y * MoveSpeed * (mv.y < 0 ? .45f : 1f);
@@ -1041,7 +1048,19 @@ public partial class TouchGrassGame : MonoBehaviour
         else
         {
             // aim against the terrain only, so the ray cannot stop on the player or props
-            if (!hillCol.Raycast(new Ray(cam.transform.position, cam.transform.forward), out var hit, t.reach)) return;
+            var ray = new Ray(cam.transform.position, cam.transform.forward);
+            bool aimed = hillCol.Raycast(ray, out var hit, t.reach);
+            // phones: dragging the view down is awkward, so a level aim still reaches the grass at the feet
+            if (!aimed && WebBridge.TouchDevice)
+                for (int k = 1; k <= 3 && !aimed; k++)
+                    aimed = hillCol.Raycast(new Ray(ray.origin, Quaternion.AngleAxis(18f * k, cam.transform.right) * ray.direction), out hit, t.reach + 0.6f);
+            if (!aimed)
+            {
+                // nothing in reach: still swing, so the press always shows
+                toolKick = 1f; swingT = 0f; snipT = 0f;
+                Sfx.I.Play(t.sfx, 0.35f, UnityEngine.Random.Range(0.94f, 1.06f));
+                return;
+            }
             p = hit.point;
         }
         float cp = 1f + Mathf.Min(combo, 100) * 0.0025f;
