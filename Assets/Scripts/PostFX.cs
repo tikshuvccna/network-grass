@@ -19,6 +19,7 @@ public class PostFX : MonoBehaviour
 
     // 0..1, set by the game while a full-screen menu is up: blurs the world behind it
     public static float menuBlur;
+    public static bool Lite;   // medium quality (web): no sun shafts
     static Texture2D dirtTex;
 
     // Smudges, specks and a few bokeh rings on the front element. Invisible until bloom or the
@@ -107,7 +108,7 @@ public class PostFX : MonoBehaviour
         RenderTexture sa = null, sb = null;
         float shaftAmt = 0f;
         var sun = RenderSettings.sun;
-        if (shafts > 0f && sun != null && cam != null)
+        if (!Lite && shafts > 0f && sun != null && cam != null)
         {
             var toSun = -sun.transform.forward;
             float facing = Vector3.Dot(cam.transform.forward, toSun);

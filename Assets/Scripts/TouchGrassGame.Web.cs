@@ -35,6 +35,18 @@ public partial class TouchGrassGame
         if (!shopOpen && !paused && !onTitle) LockCursor(true);
     }
 
+    // graphics quality chosen on the page (WebBridge.Quality): 0 low, 1 medium, 2 high
+    public void ApplyQuality()
+    {
+        int q = WebBridge.Quality;
+        QualitySettings.antiAliasing = q == 2 ? 4 : q == 1 ? 2 : 0;
+        QualitySettings.shadows = q == 0 ? ShadowQuality.Disable : ShadowQuality.All;
+        QualitySettings.shadowDistance = q == 2 ? 60f : 35f;
+        GrassField.Quality = q;
+        PostFX.Lite = q < 2;
+        foreach (var p in FindObjectsByType<PostFX>(FindObjectsSortMode.None)) p.enabled = q > 0;
+    }
+
     void WebFinale()
     {
         if (finaleSent) return;

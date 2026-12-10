@@ -1,7 +1,7 @@
 # Network Grass (דשא ברשת)
 
 A browser game for Tikshuv (11th grade), unit 7: Cisco equipment and IOS (lessons 23-26).
-Play: https://tikshuvccna.github.io/network-grass/ (Chrome or Edge on a computer).
+Play: https://tikshuvccna.github.io/network-grass/ (Chrome or Edge on a computer, or a phone in landscape).
 
 ## Credit
 Network Grass is a networks edition of the Unity game **Touch Grass** by **Stefan**
@@ -16,6 +16,9 @@ Network Grass is a networks edition of the Unity game **Touch Grass** by **Stefa
 - The ending asks the player to save the configuration before the computer shuts down.
 - Full Hebrew interface (own right-to-left layout in `Assets/Scripts/Heb.cs`, fonts Secular One and Alef, SIL OFL).
 - Web fixes: smaller textures, bundled fonts, a WebGL2 grass shader.
+- Phones and weak computers: touch controls drawn by the page (joystick, drag to look, pull button; `WebBridge.Touch` -> `In.cs`),
+  three quality levels (render resolution, far-grass thinning, shadows, anti-aliasing, post effects; auto step-down when the frame rate drops),
+  and a framed window mode next to full screen (⚙ button).
 
 ## Layout
 - Unity 6000.5.6f1 project: `Assets`, `Packages`, `ProjectSettings`.

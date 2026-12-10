@@ -47,6 +47,31 @@ public class WebBridge : MonoBehaviour
         OverlayOpen = on == "1";
         var g = Game; if (g != null) g.OnOverlay(OverlayOpen);
     }
+    // touch controls from the page: "moveX,moveY,lookX,lookY,fire,sprint" (look in degrees since the last message)
+    public void Touch(string csv)
+    {
+        var p = csv.Split(',');
+        if (p.Length < 6) return;
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        float F(int i) => float.TryParse(p[i], System.Globalization.NumberStyles.Float, ci, out var v) ? v : 0f;
+        In.touchMove = Vector2.ClampMagnitude(new Vector2(F(0), F(1)), 1f);
+        In.TouchLook(new Vector2(F(2), F(3)));
+        In.touchFire = p[4] == "1";
+        In.touchSprint = p[5] == "1";
+    }
+    public void TouchKey(string key) => In.TouchKey(key);
+    public static bool TouchDevice;    // the page found a touch screen and no mouse
+    public void SetTouchDevice(string on) { TouchDevice = on == "1"; }
+
+    // graphics quality: 0 low (phones, weak computers), 1 medium, 2 high. Kept for scene reloads.
+    public static int Quality = 2;
+    public void SetQuality(string q)
+    {
+        if (!int.TryParse(q, out var v)) return;
+        Quality = Mathf.Clamp(v, 0, 2);
+        var g = Game; if (g != null) g.ApplyQuality();
+    }
+
     // test hook (automated checks): same as clicking the TOOL card at the switch
     public void TestRequestTool(string _) { var g = Game; if (g != null) g.RequestToolFromPage(); }
     public void ConsoleDone(string ok) { var g = Game; if (g != null) g.OnConsoleDone(ok == "1"); }

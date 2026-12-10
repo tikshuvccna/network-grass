@@ -35,6 +35,8 @@ public class GrassField : MonoBehaviour
     // Field shape: ((x-Cx)/Rx)^4 + ((z-Cz)/Rz)^4 <= 1
     public const float Cx = -12f, Cz = 14f, Rx = 84f, Rz = 74f;
     public float density = 40f; // blades per square metre
+    // web quality 0 low, 1 medium, 2 high: the far grass is drawn thinner and nearer (every blade still counts)
+    public static int Quality = 2;
     public Camera cullCam;
 
     public int Total { get; private set; }
@@ -346,7 +348,9 @@ public class GrassField : MonoBehaviour
             if (!GeometryUtility.TestPlanesAABB(planes, c.bounds)) continue;
             // Far cells draw a random subset of wider blades: same look, a fraction of the cost.
             float d = Vector3.Distance(cp, c.bounds.center);
-            int lod = d < LodDist[0] ? 0 : d < LodDist[1] ? 1 : 2;
+            float qd = Quality == 2 ? 1f : Quality == 1 ? 0.7f : 0.45f;
+            int lod = d < LodDist[0] * qd ? 0 : d < LodDist[1] * qd ? 1 : 2;
+            int qdiv = lod == 2 ? (Quality == 2 ? 1 : Quality == 1 ? 2 : 4) : 1;
             if (indirect)
             {
                 if (c.dirty || c.stubDirty) Upload(c);
@@ -356,10 +360,10 @@ public class GrassField : MonoBehaviour
             }
             if (c.count > 0)
             {
-                int count = Mathf.Max(1, c.count / LodDiv[lod]);
+                int count = Mathf.Max(1, c.count / (LodDiv[lod] * qdiv));
                 Graphics.DrawMeshInstanced(blade, 0, mat, c.mats, count, lodBlocks[lod], ShadowCastingMode.Off, false);
             }
-            if (c.stubCount > 0 && d < StubDist[1])
+            if (c.stubCount > 0 && d < StubDist[1] * qd)
             {
                 int sc = d < StubDist[0] ? c.stubCount : Mathf.Max(1, c.stubCount / 2);
                 Graphics.DrawMeshInstanced(blade, 0, mat, c.stubs, sc, stubBlock, ShadowCastingMode.Off, false);
@@ -370,7 +374,7 @@ public class GrassField : MonoBehaviour
             if (!GeometryUtility.TestPlanesAABB(planes, c.bounds)) continue;
             // short grass vanishes into the ground texture quickly: thin it hard with distance
             float d = Vector3.Distance(cp, c.bounds.center);
-            if (d > 110f) continue;
+            if (d > (Quality == 0 ? 60f : 110f)) continue;
             int lod = d < 25f ? 0 : d < 55f ? 1 : 2;
             int div = lod == 0 ? 1 : lod == 1 ? 3 : 8;
             Graphics.DrawMeshInstanced(blade, 0, mat, c.mats, Mathf.Max(1, c.count / div), lodBlocks[lod], ShadowCastingMode.Off, false);

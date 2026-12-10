@@ -66,6 +66,12 @@ public static class Heb
     {
         int n = units.Count;
         for (int i = 0; i < n; i++) units[i].Dir = Classify(units[i]);
+        // thousands separator: the game writes 1 000 000 with spaces. A single space between a digit and exactly
+        // three digits belongs to the number (otherwise the groups swap places: "000 1")
+        for (int i = 1; i + 3 < n; i++)
+            if (IsCh(units[i], ' ') && IsDigit(units[i - 1]) && IsDigit(units[i + 1]) && IsDigit(units[i + 2]) && IsDigit(units[i + 3])
+                && (i + 4 >= n || !IsDigit(units[i + 4])))
+                units[i].Dir = 'E';
         // glue characters ($ + % . , : /) next to a number or Latin word become part of it
         for (int pass = 0; pass < 2; pass++)
             for (int i = 0; i < n; i++)
@@ -112,6 +118,9 @@ public static class Heb
         else inner = Render(g.Kids);
         sb.Append(g.Open).Append(inner).Append(g.Close);
     }
+
+    static bool IsCh(Unit u, char c) => u is Ch ch && ch.C == c;
+    static bool IsDigit(Unit u) => u is Ch ch && char.IsDigit(ch.C);
 
     static char Mirror(char c) => c switch { '(' => ')', ')' => '(', '[' => ']', ']' => '[', '<' => '>', '>' => '<', '{' => '}', '}' => '{', '«' => '»', '»' => '«', _ => c };
 }

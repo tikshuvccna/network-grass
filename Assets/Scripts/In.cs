@@ -13,12 +13,38 @@ public static class In
 
     public static int simToolNumber, simToolScroll;
 
+    // Touch controls drawn by the web page (phones and tablets), fed through WebBridge.Touch / TouchKey.
+    public static Vector2 touchMove;          // virtual joystick, -1..1
+    public static bool touchFire, touchSprint;
+    static Vector2 touchLookAcc, touchLookFrame;
+    static bool touchFirePrev, touchFireDownFrame;
+    static bool pendUse, pendBliss, pendEsc, pendAny, frUse, frBliss, frEsc, frAny;
+    static int pendTool, frTool;
+    static int tickFrame = -1;
+    public static void TouchLook(Vector2 degrees) => touchLookAcc += degrees;
+    public static void TouchKey(string key)
+    {
+        if (key == "use") pendUse = true; else if (key == "bliss") pendBliss = true;
+        else if (key == "esc") pendEsc = true; else if (key == "any") pendAny = true; else if (key == "tool") pendTool++;
+    }
+    // one-shot touch input is handed to the game once per frame, whoever asks first
+    static void Tick()
+    {
+        if (Time.frameCount == tickFrame) return;
+        tickFrame = Time.frameCount;
+        touchLookFrame = touchLookAcc; touchLookAcc = Vector2.zero;
+        touchFireDownFrame = touchFire && !touchFirePrev; touchFirePrev = touchFire;
+        frUse = pendUse; frBliss = pendBliss; frEsc = pendEsc; frAny = pendAny; frTool = pendTool;
+        pendUse = pendBliss = pendEsc = pendAny = false; pendTool = 0;
+    }
+
     public static int ToolSelection(int current, int highest)
     {
         if (highest == 0) return current;
         int number = sim ? simToolNumber : RawToolNumber();
         if (number > 0) return number <= highest + 1 ? number - 1 : current;
-        float scroll = sim ? simToolScroll : RawToolScroll();
+        Tick();
+        float scroll = sim ? simToolScroll : RawToolScroll() - frTool;
         int count = highest + 1;
         if (scroll > 0f) return (current + count - 1) % count;
         if (scroll < 0f) return (current + 1) % count;
@@ -35,16 +61,16 @@ public static class In
 #endif
     }
 
-    public static bool AnyKey() => sim ? simAny : RawAny();
+    public static bool AnyKey() { Tick(); return sim ? simAny : RawAny() || frAny; }
 
-    public static Vector2 Move() => sim ? simMove : RawMove();
-    public static Vector2 Look() => sim ? simLook : RawLook();
-    public static bool Fire() => sim ? simFire : RawFire();
-    public static bool FireDown() => sim ? simFireDown : RawFireDown();
-    public static bool Sprint() => sim ? simSprint : RawSprint();
-    public static bool Use() => sim ? simUse : RawUse();
-    public static bool Bliss() => sim ? simBliss : RawBliss();
-    public static bool Esc() => sim ? simEsc : RawEsc();
+    public static Vector2 Move() => sim ? simMove : Vector2.ClampMagnitude(RawMove() + touchMove, 1f);
+    public static Vector2 Look() { Tick(); return sim ? simLook : RawLook() + touchLookFrame; }
+    public static bool Fire() => sim ? simFire : RawFire() || touchFire;
+    public static bool FireDown() { Tick(); return sim ? simFireDown : RawFireDown() || touchFireDownFrame; }
+    public static bool Sprint() => sim ? simSprint : RawSprint() || touchSprint;
+    public static bool Use() { Tick(); return sim ? simUse : RawUse() || frUse; }
+    public static bool Bliss() { Tick(); return sim ? simBliss : RawBliss() || frBliss; }
+    public static bool Esc() { Tick(); return sim ? simEsc : RawEsc() || frEsc; }
     public static bool Restart() => sim ? simRestart : RawRestart();
     public static bool Cheat1() => sim ? simCheat1 : RawCheat1();
     public static bool Cheat2() => sim ? simCheat2 : RawCheat2();

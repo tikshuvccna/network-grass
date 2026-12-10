@@ -2,7 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>דשא ברשת · Network Grass</title>
   <link rel="stylesheet" href="tg/style.css">
 </head>
@@ -23,12 +24,16 @@
       <p class="story">נשאבתם לתוך רקע שולחן העבודה. הגבעה הירוקה מכוסה ב-921,167 עלי "רעש" שחוסמים את הרשת.
         תלשו, מכרו, ושדרגו כלים. כל כלי חדש נפתח רק בפקודת <b dir="ltr">IOS</b> אמיתית בקונסול של המתג,
         והכלים הגדולים מחכים לשיעורים 23-26. נקו את כל הגבעה, שמרו את ההגדרות, ותצאו מהמחשב.</p>
-      <ul class="keys">
+      <ul class="keys" id="keys-touch" style="display:none">
+        <li>🕹️ ג'ויסטיק שמאלי: הליכה (עד הקצה = ריצה)</li><li>👆 גרירה: מבט</li><li>✋ החזקה: תלישה (אפשר גם לגרור)</li>
+        <li><b>מתג</b> ליד הדוכן: חנות</li><li>📘 שיעורים</li><li>⏸ עצירה</li>
+      </ul>
+      <ul class="keys" id="keys-pc">
         <li><kbd>WASD</kbd> הליכה</li><li><kbd>עכבר</kbd> מבט</li><li><kbd>קליק</kbd> תלישה</li>
         <li><kbd>E</kbd> ליד המתג: מכירה וקונסול</li><li><kbd>L</kbd> שיעורים</li><li><kbd>Esc</kbd> עצירה</li>
       </ul>
       <button id="boot-go" class="big" disabled>טוען...</button>
-      <div class="small">מומלץ: Chrome או Edge במחשב. המשחק עובר למסך מלא.</div>
+      <div class="small">עובד במחשב (Chrome / Edge) ובטלפון לרוחב. מחשב חלש או טלפון? <button id="boot-settings" class="btn ghost" style="font-size:14px;padding:3px 10px">⚙ איכות ותצוגה</button></div>
       <div class="small"><button id="boot-credits" class="btn ghost" style="font-size:14px;padding:4px 12px">🙏 קרדיטים ותודה ל-Stefan, יוצר המשחק המקורי</button></div>
     </div>
   </div>
@@ -36,9 +41,21 @@
   <!-- HUD buttons (visible when the mouse is free) -->
   <div id="hud" class="hud hidden">
     <button id="btn-lessons" title="שיעורים (L)">📘 שיעורים</button>
-    <button id="btn-full" title="מסך מלא">⛶</button>
+    <button id="btn-settings" title="איכות ותצוגה">⚙</button>
+    <button id="btn-full" title="מסך מלא / חלון">⛶</button>
   </div>
   <div id="toast" class="toast"></div>
+
+  <!-- touch controls (phones, tablets): shown only while playing -->
+  <div id="touch" class="touch hidden">
+    <div id="joy" class="joy"><i id="knob"></i></div>
+    <button id="t-fire" class="tb fire">✋<small>תלישה</small></button>
+    <button id="t-tool" class="tb t-tool">⇄<small>כלי</small></button>
+    <button id="t-view" class="tb t-view">👁<small>מבט על</small></button>
+    <button id="t-pause" class="tb t-pause">⏸</button>
+    <button id="t-use" class="tb t-use hidden">מתג<small>חנות</small></button>
+  </div>
+  <div id="rotate" class="rotate hidden"><div>🔄<br>סובבו את הטלפון לרוחב</div></div>
 
   <!-- overlay: lessons, console, mini-games -->
   <div id="ov" class="ov hidden"><div id="ov-box" class="ov-box"></div></div>

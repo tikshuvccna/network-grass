@@ -11,6 +11,11 @@
   const PRIZE = [25, 50, 100];
   const SESSION_MS = 12 * 60 * 1000, WARN_MS = 10 * 60 * 1000;
 
+  // touch screen without a mouse (phones, tablets); ?touch=1 forces it for tests
+  const TOUCH = /[?&]touch=1/.test(location.search) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+  if (S.q == null) S.q = TOUCH ? 0 : 2;          // graphics quality: 0 low, 1 medium, 2 high
+  if (!S.view) S.view = 'full';                  // 'full' or 'window'
+  let playing = false;
   let unity = null, overlay = false, started = false, playMs = 0, warned = false, consoleCb = null;
   const send = (m, a) => { try { unity && unity.SendMessage('WebBridge', m, String(a == null ? '' : a)); } catch (e) { console.warn(e); } };
   const lessonDone = i => (S.lessons & (1 << i)) !== 0;
@@ -22,11 +27,12 @@
   // ---------------------------------------------------------------- overlay
   function openOv(html) {
     if (!overlay) { overlay = true; send('SetOverlay', 1); if (document.pointerLockElement) document.exitPointerLock(); }
-    const box = $('#ov-box'); box.innerHTML = html; $('#ov').classList.remove('hidden'); box.scrollTop = 0; return box;
+    const box = $('#ov-box'); box.innerHTML = html; $('#ov').classList.remove('hidden'); box.scrollTop = 0; touchUI(); return box;
   }
   function closeOv() {
     $('#ov').classList.add('hidden'); $('#ov-box').innerHTML = '';
     if (overlay) { overlay = false; send('SetOverlay', 0); }
+    touchUI();
     setTimeout(() => $('#unity-canvas').focus(), 30);
   }
   const closeBtn = '<button class="ov-close" data-close title="סגירה">✕</button>';
@@ -141,8 +147,10 @@
     let errors = 0, ok = false;
     const box = openOv(`${closeBtn}<span class="tag">Console · כבל תכלת · 9600 baud</span><h2>${tier === 9 ? 'שמירה אחרונה' : 'קונסול המתג'}</h2>
       <div class="task">🎯 <b>משימה:</b> ${esc(T.goal)}<div class="hint hidden" id="hint">רמז: <span dir="ltr" class="mono">${esc(T.hint)}</span></div></div>
-      <div class="term" id="tm"></div><div class="term-in"><span class="pr" id="pr"></span><input id="in" autocomplete="off" spellcheck="false" dir="ltr"></div>
-      <div class="row" style="margin-top:10px"><button class="btn ghost" id="hb">💡 רמז</button><span class="small">? = עזרה · Tab = השלמה · ↑ = פקודה קודמת</span></div>`);
+      <div class="term" id="tm"></div><div class="term-in"><span class="pr" id="pr"></span><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" dir="ltr" enterkeyhint="send"></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="hb">💡 רמז</button>${TOUCH
+        ? '<button class="btn" id="k-tab" dir="ltr">Tab ⇥</button><button class="btn" id="k-q">? עזרה</button><button class="btn" id="k-up">↑ קודמת</button>'
+        : '<span class="small">? = עזרה · Tab = השלמה · ↑ = פקודה קודמת</span>'}</div>`);
     const tm = box.querySelector('#tm'), inp = box.querySelector('#in'), pr = box.querySelector('#pr');
     const log = (t, c) => { const d = document.createElement('div'); if (c) d.className = c; d.textContent = t; tm.appendChild(d); tm.scrollTop = 1e9; };
     const finish = res => { if (consoleCb) { const cb = consoleCb; consoleCb = null; cb(res); } };
@@ -168,14 +176,20 @@
       }
       return false;
     };
+    const doTab = () => { inp.value = io.complete(inp.value); };
+    const doHelp = v => { log(io.prompt() + v + '?'); io.help(v).forEach(x => log(x, 'sys')); };
+    const doUp = () => { if (hist.length) { hp = Math.max(0, hp - 1); inp.value = hist[hp]; } };
+    const tap = (id, fn) => { const b = box.querySelector(id); if (b) b.onclick = () => { if (!ok) fn(); inp.focus(); }; };
+    tap('#k-tab', doTab); tap('#k-q', () => { doHelp(inp.value.replace(/\?$/, '')); inp.value = inp.value.replace(/\?$/, ''); }); tap('#k-up', doUp);
     inp.addEventListener('keydown', e => {
       e.stopPropagation();
       if (ok) { if (e.key === 'Enter') { closeOv(); finish(true); } return; }
-      if (e.key === 'Tab') { e.preventDefault(); inp.value = io.complete(inp.value); return; }
-      if (e.key === '?') { e.preventDefault(); log(io.prompt() + inp.value + '?'); io.help(inp.value).forEach(x => log(x, 'sys')); return; }
-      if (e.key === 'ArrowUp') { e.preventDefault(); if (hist.length) { hp = Math.max(0, hp - 1); inp.value = hist[hp]; } return; }
+      if (e.key === 'Tab') { e.preventDefault(); doTab(); return; }
+      if (e.key === '?') { e.preventDefault(); doHelp(inp.value); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); doUp(); return; }
       if (e.key === 'ArrowDown') { e.preventDefault(); if (hist.length) { hp = Math.min(hist.length, hp + 1); inp.value = hist[hp] || ''; } return; }
       if (e.key !== 'Enter') return;
+      if (/\?$/.test(inp.value)) { const v = inp.value.slice(0, -1); inp.value = v; doHelp(v); return; }
       const line = inp.value; inp.value = ''; if (line.trim()) { hist.push(line); hp = hist.length; }
       log(io.prompt() + line);
       const r = io.run(line); (r.out || []).forEach(x => log(x, r.cls));
@@ -209,12 +223,14 @@
   // ---------------------------------------------------------------- Unity events
   window.TG = {
     onUnityEvent(name, arg) {
-      if (name === 'ready') send('SetLessons', S.lessons);
+      if (name === 'ready') { send('SetLessons', S.lessons); send('SetTouchDevice', TOUCH ? 1 : 0); send('SetQuality', S.q); }
       else if (name === 'start') { started = true; playMs = 0; warned = false; send('SetLessons', S.lessons); }
       else if (name === 'lesson') { const id = +arg; toast(`הכלי הבא נפתח אחרי שיעור ${23 + id}`); openLesson(id); }
       else if (name === 'console') openConsole(+arg, ok => send('ConsoleDone', ok ? 1 : 0));
       else if (name === 'finished') { started = false; setTimeout(() => openConsole(9, ok => { if (!ok) toast('לא שמרתם... ההגדרות ב-RAM נמחקו בכיבוי 😅 בפעם הבאה: write', 6000); }), 2500); }
       else if (name === 'bought') { window.TG.lastBought = +arg; }
+      else if (name === 'play') { playing = arg === '1'; touchUI(); }
+      else if (name === 'stall') { $('#t-use').classList.toggle('hidden', arg !== '1'); }
       else if (name === 'bonus') toast('🎁 בונוס לקופה: $' + Number(arg).toLocaleString('en-US'));
     }
   };
@@ -237,9 +253,113 @@
     }
   }, 1000);
 
-  // ---------------------------------------------------------------- keys, HUD, fullscreen
+  // ---------------------------------------------------------------- quality and display (weak computers, phones)
+  const QNAME = ['נמוכה', 'בינונית', 'גבוהה'];
+  // render resolution against the screen (CSS pixels). Phone screens are small in CSS pixels, so they get more.
+  const DPR = TOUCH ? [1, 1.25, 1.5] : [0.6, 0.8, 1];
+  function applyQuality(q, manual) {
+    S.q = Math.max(0, Math.min(2, q)); if (manual) S.qManual = true; save();
+    send('SetQuality', S.q);
+    if (unity && unity.Module) unity.Module.devicePixelRatio = DPR[S.q];
+    fpsReset();
+  }
   const fullscreen = () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {}); };
-  $('#btn-full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else fullscreen(); };
+  const leaveFull = () => { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); };
+  function applyView(v, act) {
+    S.view = v; save();
+    document.body.classList.toggle('windowed', v === 'window');
+    if (act) { if (v === 'window') leaveFull(); else fullscreen(); }
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+  }
+  // leaving browser full screen with Esc keeps the full-window layout; the ⛶ button switches to the framed window
+  $('#btn-full').onclick = () => applyView(S.view === 'window' ? 'full' : 'window', true);
+  function settings() {
+    const box = openOv(`${closeBtn}<h2>⚙ איכות ותצוגה</h2>
+      <h3>איכות גרפיקה</h3><div class="seg" id="sq">${QNAME.map((n, k) => `<button class="btn ${S.q === k ? 'on' : ''}" data-q="${k}">${n}</button>`).join('')}</div>
+      <p class="small">נמוכה: לטלפון ולמחשב חלש (רזולוציה נמוכה, פחות דשא רחוק, בלי צללים ואפקטים). גבוהה: למחשב חזק.
+      אם המשחק מקרטע, האיכות יורדת לבד (אלא אם בחרתם בעצמכם).</p>
+      <h3>תצוגה</h3><div class="seg" id="sv"><button class="btn ${S.view === 'full' ? 'on' : ''}" data-v="full">⛶ מסך מלא</button>
+        <button class="btn ${S.view === 'window' ? 'on' : ''}" data-v="window">▭ חלון מוקטן</button></div>
+      <div class="row"><button class="btn pri" data-close>סגירה</button></div>`);
+    wireClose(box);
+    box.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { applyQuality(+b.dataset.q, true); settings(); });
+    box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { applyView(b.dataset.v, true); settings(); });
+  }
+  $('#btn-settings').onclick = () => settings();
+  $('#boot-settings').onclick = () => settings();
+
+  // frame-rate watch: if the game stutters for a few seconds, step the quality down once per level
+  let fpsN = 0, fpsT = performance.now();
+  const fpsReset = () => { fpsN = 0; fpsT = performance.now(); };
+  (function fpsLoop() {
+    requestAnimationFrame(fpsLoop);
+    if (!playing || overlay || document.hidden) { fpsReset(); return; }
+    fpsN++;
+    const el = performance.now() - fpsT;
+    if (el < 6000) return;
+    const fps = fpsN * 1000 / el; fpsReset();
+    if (fps < 24 && S.q > 0 && !S.qManual) { applyQuality(S.q - 1); toast(`⚙ הורדנו איכות ל"${QNAME[S.q]}" כדי שירוץ חלק (אפשר לשנות ב-⚙)`, 4500); }
+  })();
+
+  // ---------------------------------------------------------------- touch controls
+  const T = { mx: 0, my: 0, lx: 0, ly: 0, fire: false, sprint: false, dirty: true };
+  function touchUI() {
+    const on = TOUCH && playing && !overlay && !!unity;
+    $('#touch').classList.toggle('hidden', !on);
+    if (!on) { T.mx = T.my = T.lx = T.ly = 0; T.fire = T.sprint = false; T.dirty = true; $('#knob').style.transform = ''; }
+  }
+  if (TOUCH) {
+    document.body.classList.add('is-touch');
+    $('#keys-touch').style.display = ''; $('#keys-pc').style.display = 'none';
+    const layer = $('#touch'), joy = $('#joy'), knob = $('#knob'), fire = $('#t-fire');
+    const LOOK = 0.2;                      // degrees per pixel of drag
+    const ptr = new Map();                 // pointerId -> { kind, x, y, x0, y0, t0 }
+    const joyMove = (p, e) => {
+      const r = joy.getBoundingClientRect(), R = r.width / 2;
+      let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R); const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(1, d / R); dx = dx / d * k; dy = dy / d * k;
+      knob.style.transform = `translate(${dx * R * 0.7}px,${dy * R * 0.7}px)`;
+      T.mx = dx; T.my = -dy; T.sprint = k > 0.92; T.dirty = true;
+    };
+    layer.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const kind = joy.contains(e.target) ? 'joy' : e.target === fire || fire.contains(e.target) ? 'fire' : e.target === layer ? 'look' : null;
+      if (!kind) return;
+      try { layer.setPointerCapture(e.pointerId); } catch (_) {}
+      ptr.set(e.pointerId, { kind, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() });
+      if (kind === 'joy') joyMove(null, e);
+      if (kind === 'fire') { T.fire = true; T.dirty = true; fire.classList.add('down'); }
+    });
+    layer.addEventListener('pointermove', e => {
+      const p = ptr.get(e.pointerId); if (!p) return; e.preventDefault();
+      if (p.kind === 'joy') { joyMove(p, e); return; }
+      T.lx += (e.clientX - p.x) * LOOK; T.ly -= (e.clientY - p.y) * LOOK; T.dirty = true;   // fire button drags look too
+      p.x = e.clientX; p.y = e.clientY;
+    });
+    const up = e => {
+      const p = ptr.get(e.pointerId); if (!p) return; ptr.delete(e.pointerId);
+      if (p.kind === 'joy') { T.mx = T.my = 0; T.sprint = false; T.dirty = true; knob.style.transform = ''; }
+      if (p.kind === 'fire') { T.fire = false; T.dirty = true; fire.classList.remove('down'); }
+      // a quick tap on the open screen = "any key" (skips the opening drive)
+      if (p.kind === 'look' && performance.now() - p.t0 < 250 && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 12) send('TouchKey', 'any');
+    };
+    layer.addEventListener('pointerup', up); layer.addEventListener('pointercancel', up);
+    const key = (id, k) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); send('TouchKey', k); });
+    key('#t-tool', 'tool'); key('#t-view', 'bliss'); key('#t-pause', 'esc'); key('#t-use', 'use');
+    const f = n => (Math.round(n * 1000) / 1000).toString();
+    (function touchLoop() {
+      requestAnimationFrame(touchLoop);
+      if (!unity || !T.dirty) return;
+      send('Touch', [f(T.mx), f(T.my), f(T.lx), f(T.ly), T.fire ? 1 : 0, T.sprint ? 1 : 0].join(','));
+      T.lx = T.ly = 0; T.dirty = T.fire || T.mx !== 0 || T.my !== 0;   // keep streaming while held
+    })();
+    // phones: landscape only
+    const orient = () => $('#rotate').classList.toggle('hidden', !(innerHeight > innerWidth));
+    addEventListener('resize', orient); orient();
+  }
+
+  // ---------------------------------------------------------------- keys, HUD
+
   $('#btn-lessons').onclick = () => lessonMenu();
   $('#boot-credits').onclick = () => credits();
   document.addEventListener('keydown', e => {
@@ -247,7 +367,7 @@
     if (e.target && e.target.tagName === 'INPUT') return;
     if ((e.key === 'l' || e.key === 'L' || e.key === 'ך') && unity) { e.preventDefault(); lessonMenu(); }
   });
-  const hud = () => $('#hud').classList.toggle('hidden', !unity || !!document.pointerLockElement || overlay);
+  const hud = () => $('#hud').classList.toggle('hidden', !unity || (!TOUCH && !!document.pointerLockElement) || overlay);
   document.addEventListener('pointerlockchange', hud); setInterval(hud, 500);
 
   // Unity throws when the browser refuses pointer lock (too soon after Esc, or the window lost focus): not fatal
@@ -257,15 +377,18 @@
 
   // ---------------------------------------------------------------- boot
   const C = window.TG_UNITY; const canvas = $('#unity-canvas');
+  applyView(S.view, false);
+  C.config.devicePixelRatio = DPR[S.q];
   C.config.errorHandler = (err) => benign(err && (err.message || err));
   C.config.showBanner = (msg, type) => { if (type === 'error') toast(msg, 8000); };
   const dots = $('#boot-dots'); let dn = 0; const dIv = setInterval(() => { dots.textContent = '.'.repeat(dn++ % 12); }, 250);
   const sc = document.createElement('script'); sc.src = C.loader;
   sc.onload = () => createUnityInstance(canvas, C.config, p => { $('#boot-bar').style.width = Math.round(p * 100) + '%'; })
     .then(inst => {
-      unity = inst; window.TG.send = send; window.TG.gameMenu = gameMenu; window.TG.playGame = playGame; clearInterval(dIv); dots.textContent = ' [OK]'; send('SetLessons', S.lessons);
+      unity = inst; window.TG.send = send; window.TG.settings = settings; window.TG.applyQuality = applyQuality;
+      send('SetTouchDevice', TOUCH ? 1 : 0); applyQuality(S.q); window.TG.gameMenu = gameMenu; window.TG.playGame = playGame; clearInterval(dIv); dots.textContent = ' [OK]'; send('SetLessons', S.lessons);
       const go = $('#boot-go'); go.disabled = false; go.textContent = 'כניסה לגבעה';
-      go.onclick = () => { fullscreen(); $('#boot').classList.add('hidden'); canvas.focus(); };
+      go.onclick = () => { if (S.view === 'full') fullscreen(); $('#boot').classList.add('hidden'); canvas.focus(); };
     })
     .catch(err => { $('#boot-go').textContent = 'שגיאה בטעינה'; toast(String(err), 10000); });
   document.body.appendChild(sc);

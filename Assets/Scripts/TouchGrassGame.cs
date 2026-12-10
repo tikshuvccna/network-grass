@@ -194,6 +194,7 @@ public partial class TouchGrassGame : MonoBehaviour
         BuildGold();
         BakeIcons();
         BuildToolModel();
+        ApplyQuality();
         LockCursor(skipTitle);
         PostFX.menuBlur = 0f;
         blissBasePos = blissCam.transform.position;
@@ -743,6 +744,7 @@ public partial class TouchGrassGame : MonoBehaviour
     {
         Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !locked;
+        WebBridge.Send("play", locked ? "1" : "0");   // the page shows its touch controls only while playing
     }
 
     float ComboMult => combo >= 100 ? 3f : combo >= 50 ? 2.5f : combo >= 25 ? 2f : combo >= 10 ? 1.5f : 1f;
@@ -893,6 +895,7 @@ public partial class TouchGrassGame : MonoBehaviour
         var toStall = cc.transform.position - stallPos; toStall.y = 0;
         nearStall = toStall.magnitude < 5f;
         if (nearStall && !wasNearStall) SellAtStall();
+        if (nearStall != wasNearStall) WebBridge.Send("stall", nearStall ? "1" : "0");
         wasNearStall = nearStall;
         if (nearStall && In.Use()) { SellAtStall(); OpenShop(); return; }
 

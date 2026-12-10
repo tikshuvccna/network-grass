@@ -959,7 +959,7 @@ public partial class TouchGrassGame
             Text(new Rect(bar.xMax + 10, r.y + 67, r.xMax-bar.xMax-24, 24), "$" + Compact(System.Math.Min(money, price)) + " / $" + Compact(price), 18, ML, Color.white);
             string status; Color sc;
             int dist = Mathf.RoundToInt(Vector3.Distance(PlayerPos, stallPos));
-            if (row == 0 && !WebBridge.ToolOpen(PurchasedToolTier + 1)) { status = "צריך את שיעור " + (23 + WebBridge.LessonForTool(PurchasedToolTier + 1)) + "  (מקש L)"; sc = Cyan; }
+            if (row == 0 && !WebBridge.ToolOpen(PurchasedToolTier + 1)) { status = "צריך את שיעור " + (23 + WebBridge.LessonForTool(PurchasedToolTier + 1)) + (WebBridge.TouchDevice ? "  (כפתור שיעורים)" : "  (מקש L)"); sc = Cyan; }
             else if (ready) { status = "מוכן! חזרו למתג, " + dist + " מטר"; sc = Color.Lerp(Acc, Color.white, pulse * 0.6f); }
             else if (afterSale) { status = "מכרו את התיק כדי שיהיה מספיק"; sc = Cash; }
             else { status = "חסרים עוד $" + Fmt(price - money); sc = Dim; }
@@ -972,7 +972,8 @@ public partial class TouchGrassGame
     void DrawWeapon(float W, float Hh)
     {
         var t = Tools[toolTier];
-        var r = new Rect(36, Hh - 180, 480, 144);
+        // phones: the joystick owns the bottom-left corner, so the slot moves to the middle
+        var r = WebBridge.TouchDevice ? new Rect(W / 2f - 240f, Hh - 168, 480, 144) : new Rect(36, Hh - 180, 480, 144);
         float p = 1f + toolPunch * 0.1f * Mathf.Abs(Mathf.Sin(toolPunch * 10f));
         Scaled(r.center, p, () =>
         {
@@ -1010,6 +1011,7 @@ public partial class TouchGrassGame
 
     void DrawKeyHints(float W, float Hh, float a)
     {
+        if (WebBridge.TouchDevice) return;   // phones: the page draws its own touch buttons
         var p = PurchasedToolTier > 0 && !lastPatchByHand ? ToolKeys : BasicKeys;
         float total = 0f;
         for (int i = 0; i < p.Length; i += 2)
@@ -1185,7 +1187,8 @@ public partial class TouchGrassGame
         float rise = (1f - EaseOut(age / 0.3f)) * 24f;
         string msg = UpperKeepTags(hintMsg).Replace("<b>", "<color=" + AccHex + ">").Replace("</b>", "</color>");
         float w = S(25, MC).CalcSize(new GUIContent(StripTags(msg))).x + 100f;
-        var r = new Rect(W / 2f - w / 2f, Hh - 156 + rise, w, 52);
+        // phones: the tool slot sits at the bottom middle, so hints float above it
+        var r = new Rect(W / 2f - w / 2f, Hh - (WebBridge.TouchDevice ? 250 : 156) + rise, w, 52);
         Skew(r, Slant, () =>
         {
             Draw(sSoft, new Rect(r.x - 22, r.y - 12, r.width + 44, r.height + 40), new Color(0f, 0f, 0f, 0.5f * a));
@@ -1336,6 +1339,8 @@ public partial class TouchGrassGame
         kx += KeyCap(kx, y0 + ch + 36f, "E", 1f) + 12f;
         var cr = new Rect(kx, y0 + ch + 36f, 200, 34);
         Skew(cr, Slant, () => OText(cr, "סגירה", 20, ML, Color.white, 1.5f));
+        // tappable on phones (no E key there)
+        if (GUI.Button(new Rect(W / 2f - 90f, y0 + ch + 26f, 300f, 56f), GUIContent.none, GUIStyle.none)) CloseShop();
     }
 
     void ShopCard(Rect r, int row, string cat, Color cc, int tier, int tiers, string current, string next, string icon, string stat, string now, long price)
