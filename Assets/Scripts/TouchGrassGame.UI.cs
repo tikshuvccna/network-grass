@@ -48,7 +48,7 @@ public partial class TouchGrassGame
     int lastComboTier;
     bool firstSale, pluckHinted;
     float uiScale = 1f, uiW = 1920f;
-    // virtual screen height of the HUD; phones use a smaller one so the play HUD draws about 1.5x larger
+    // virtual screen height of the HUD; phones use a smaller one so the play HUD draws about 1.25x larger
     float UiH = 1080f;
 
     // ---------------------------------------------------------------- events from the game
@@ -637,7 +637,7 @@ public partial class TouchGrassGame
         if (field == null) return;
         InitUi();
         activeShear = 0f;
-        UiH = WebBridge.TouchDevice && !onIntro && !onTitle && !finished && !paused && !shopOpen ? 720f : 1080f;
+        UiH = WebBridge.TouchDevice && !onIntro && !onTitle && !finished && !paused && !shopOpen ? 880f : 1080f;
         uiScale = Screen.height / UiH;
         GUI.matrix = Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
         uiW = Screen.width / uiScale;
@@ -985,8 +985,9 @@ public partial class TouchGrassGame
         {
             float gl = WebBridge.GapL * W, gr = WebBridge.GapR * W, gcx = (gl + gr) / 2f;
             fit = Mathf.Clamp((gr - gl - 12f) / 480f, 0.55f, 1f);
-            r = new Rect(gcx - 240f, Hh - 168, 480, 144);
-            pivot = new Vector2(gcx, Hh - 14f);
+            // raised clear of the bottom edge: the tool icon pokes out below the card
+            r = new Rect(gcx - 240f, Hh - 214, 480, 144);
+            pivot = new Vector2(gcx, Hh - 60f);
         }
         else r = new Rect(36, Hh - 180, 480, 144);
         float p = 1f + toolPunch * 0.1f * Mathf.Abs(Mathf.Sin(toolPunch * 10f));
