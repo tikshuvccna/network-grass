@@ -62,6 +62,14 @@ public class WebBridge : MonoBehaviour
     public void TouchKey(string key) => In.TouchKey(key);
     public static bool TouchDevice;    // the page found a touch screen and no mouse
     public void SetTouchDevice(string on) { TouchDevice = on == "1"; }
+    // free strip at the bottom between the left joystick and the right-hand buttons, as fractions of the width
+    public static float GapL = 0.22f, GapR = 0.55f;
+    public void SetTouchGap(string csv)
+    {
+        var p = csv.Split(','); var ci = System.Globalization.CultureInfo.InvariantCulture;
+        if (p.Length == 2 && float.TryParse(p[0], System.Globalization.NumberStyles.Float, ci, out var l) && float.TryParse(p[1], System.Globalization.NumberStyles.Float, ci, out var r) && r > l)
+        { GapL = Mathf.Clamp01(l); GapR = Mathf.Clamp01(r); }
+    }
 
     // graphics quality: 0 low (phones, weak computers), 1 medium, 2 high. Kept for scene reloads.
     public static int Quality = 2;

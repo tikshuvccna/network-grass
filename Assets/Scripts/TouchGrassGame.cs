@@ -742,7 +742,9 @@ public partial class TouchGrassGame : MonoBehaviour
 
     void LockCursor(bool locked)
     {
-        Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+        // phones: never ask for pointer lock. Locked, the browser freezes the touch positions it reports
+        // (Android full screen grants it), and the joystick and the look drag stop working
+        Cursor.lockState = locked && !WebBridge.TouchDevice ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !locked;
         WebBridge.Send("play", locked ? "1" : "0");   // the page shows its touch controls only while playing
     }
@@ -848,13 +850,6 @@ public partial class TouchGrassGame : MonoBehaviour
         // look + move
         var look = Settings.Look();
         var mv = In.Move();
-        // phones: the joystick's sideways push turns the player (as well as a small side step),
-        // so one thumb walks in every direction; dragging the screen still looks around
-        if (WebBridge.TouchDevice && toolTier != 5 && !In.sim && Mathf.Abs(In.touchMove.x) > 0.05f)
-        {
-            yaw += In.touchMove.x * 100f * dt;
-            mv.x -= In.touchMove.x * 0.65f;
-        }
         if (toolTier == 5)
         {
             float target = mv.y * MoveSpeed * (mv.y < 0 ? .45f : 1f);

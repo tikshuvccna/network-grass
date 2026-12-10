@@ -308,13 +308,15 @@
   function touchUI() {
     const on = TOUCH && playing && !overlay && !!unity;
     $('#touch').classList.toggle('hidden', !on);
-    if (on && !touchHinted) { touchHinted = true; setTimeout(() => toast('👆 ג׳ויסטיק משמאל: הליכה ופנייה · גררו אצבע על המסך כדי להסתכל · ✋ לתלישה, הסתכלו קצת למטה', 7000), 2500); }
-    if (!on) { T.mx = T.my = T.lx = T.ly = 0; T.fire = T.sprint = false; T.dirty = true; $('#knob').style.transform = ''; }
+    if (on && window._tgGap) window._tgGap();
+    if (on && !touchHinted) { touchHinted = true; setTimeout(() => toast('🕹 שמאל: הליכה · ימין: מצלמה (או גררו אצבע על המסך) · ✂️ תלישה', 7000), 2500); }
+    if (!on) { T.mx = T.my = T.lx = T.ly = 0; T.fire = T.sprint = false; T.dirty = true; $('#knob').style.transform = ''; $('#cknob').style.transform = ''; if (window._tgCam) window._tgCam(); }
   }
   if (TOUCH) {
     document.body.classList.add('is-touch');
     $('#keys-touch').style.display = ''; $('#keys-pc').style.display = 'none';
-    const layer = $('#touch'), joy = $('#joy'), knob = $('#knob'), fire = $('#t-fire');
+    const layer = $('#touch'), joy = $('#joy'), knob = $('#knob'), fire = $('#t-fire'), cam = $('#cam'), cknob = $('#cknob');
+    const C2 = { x: 0, y: 0 };            // camera stick, -1..1
     const LOOK = 0.3;                      // degrees per pixel of drag
     const ptr = new Map();                 // pointerId -> { kind, x, y, x0, y0, t0 }
     const joyMove = (p, e) => {
@@ -324,24 +326,35 @@
       knob.style.transform = `translate(${dx * R * 0.7}px,${dy * R * 0.7}px)`;
       T.mx = dx; T.my = -dy; T.sprint = k > 0.92; T.dirty = true;
     };
+    const camMove = e => {
+      const r = cam.getBoundingClientRect(), R = r.width / 2;
+      let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R); const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(1, d / R); dx = dx / d * k; dy = dy / d * k;
+      cknob.style.transform = `translate(${dx * R * 0.7}px,${dy * R * 0.7}px)`;
+      C2.x = dx; C2.y = dy; T.dirty = true;
+    };
+    window._tgCam = () => { C2.x = C2.y = 0; };
     layer.addEventListener('pointerdown', e => {
       e.preventDefault();
-      const kind = joy.contains(e.target) ? 'joy' : e.target === fire || fire.contains(e.target) ? 'fire' : e.target === layer ? 'look' : null;
+      const kind = joy.contains(e.target) ? 'joy' : cam.contains(e.target) ? 'cam' : e.target === fire || fire.contains(e.target) ? 'fire' : e.target === layer ? 'look' : null;
       if (!kind) return;
       try { layer.setPointerCapture(e.pointerId); } catch (_) {}
       ptr.set(e.pointerId, { kind, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() });
       if (kind === 'joy') joyMove(null, e);
+      if (kind === 'cam') camMove(e);
       if (kind === 'fire') { T.fire = true; T.dirty = true; fire.classList.add('down'); }
     });
     layer.addEventListener('pointermove', e => {
       const p = ptr.get(e.pointerId); if (!p) return; e.preventDefault();
       if (p.kind === 'joy') { joyMove(p, e); return; }
+      if (p.kind === 'cam') { camMove(e); return; }
       T.lx += (e.clientX - p.x) * LOOK; T.ly -= (e.clientY - p.y) * LOOK; T.dirty = true;   // fire button drags look too
       p.x = e.clientX; p.y = e.clientY;
     });
     const up = e => {
       const p = ptr.get(e.pointerId); if (!p) return; ptr.delete(e.pointerId);
       if (p.kind === 'joy') { T.mx = T.my = 0; T.sprint = false; T.dirty = true; knob.style.transform = ''; }
+      if (p.kind === 'cam') { C2.x = C2.y = 0; cknob.style.transform = ''; }
       if (p.kind === 'fire') { T.fire = false; T.dirty = true; fire.classList.remove('down'); }
       // a quick tap on the open screen = "any key" (skips the opening drive)
       if (p.kind === 'look' && performance.now() - p.t0 < 250 && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 12) send('TouchKey', 'any');
@@ -350,13 +363,29 @@
     const key = (id, k) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); send('TouchKey', k); });
     key('#t-tool', 'tool'); key('#t-view', 'bliss'); key('#t-pause', 'esc'); key('#t-use', 'use');
     const f = n => (Math.round(n * 1000) / 1000).toString();
+    let lastT = performance.now();
     (function touchLoop() {
       requestAnimationFrame(touchLoop);
+      const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+      // camera stick: turns while held, gentle near the centre, fast at the rim
+      if (C2.x || C2.y) {
+        const sx = Math.sign(C2.x) * Math.pow(Math.abs(C2.x), 1.6), sy = Math.sign(C2.y) * Math.pow(Math.abs(C2.y), 1.6);
+        T.lx += sx * 160 * dt; T.ly -= sy * 100 * dt; T.dirty = true;
+      }
+      // pointer lock freezes the touch positions the browser reports: never keep it on a touch screen
+      if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
       if (!unity || !T.dirty) return;
       send('Touch', [f(T.mx), f(T.my), f(T.lx), f(T.ly), T.fire ? 1 : 0, T.sprint ? 1 : 0].join(','));
-      T.lx = T.ly = 0; T.dirty = T.fire || T.mx !== 0 || T.my !== 0;   // keep streaming while held
+      T.lx = T.ly = 0; T.dirty = T.fire || T.mx !== 0 || T.my !== 0 || C2.x !== 0 || C2.y !== 0;   // keep streaming while held
     })();
     // phones: landscape only
+    // tell the game where the free strip between the joystick and the right-hand buttons is (its tool slot goes there)
+    window._tgGap = () => {
+      if ($('#touch').classList.contains('hidden')) return;
+      const W = innerWidth, l = joy.getBoundingClientRect().right, r = Math.min(...['#t-fire', '#t-tool', '#t-view'].map(s => $(s).getBoundingClientRect().left));
+      if (W > 0 && r > l) send('SetTouchGap', (l / W).toFixed(3) + ',' + (r / W).toFixed(3));
+    };
+    addEventListener('resize', () => setTimeout(window._tgGap, 200));
     const orient = () => $('#rotate').classList.toggle('hidden', !(innerHeight > innerWidth));
     addEventListener('resize', orient); orient();
   }

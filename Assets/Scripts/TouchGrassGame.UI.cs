@@ -977,8 +977,25 @@ public partial class TouchGrassGame
     {
         var t = Tools[toolTier];
         // phones: the joystick owns the bottom-left corner, so the slot moves to the middle
-        var r = WebBridge.TouchDevice ? new Rect(W / 2f - 240f, Hh - 168, 480, 144) : new Rect(36, Hh - 180, 480, 144);
+        // phones: the slot sits in the free gap between the joystick and the right-hand buttons (the page
+        // reports the gap as fractions of the width) and shrinks to fit it
+        float fit = 1f; var pivot = Vector2.zero;
+        Rect r;
+        if (WebBridge.TouchDevice)
+        {
+            float gl = WebBridge.GapL * W, gr = WebBridge.GapR * W, gcx = (gl + gr) / 2f;
+            fit = Mathf.Clamp((gr - gl - 12f) / 480f, 0.55f, 1f);
+            r = new Rect(gcx - 240f, Hh - 168, 480, 144);
+            pivot = new Vector2(gcx, Hh - 14f);
+        }
+        else r = new Rect(36, Hh - 180, 480, 144);
         float p = 1f + toolPunch * 0.1f * Mathf.Abs(Mathf.Sin(toolPunch * 10f));
+        if (fit < 1f) { var m0 = GUI.matrix; GUI.matrix = m0 * Matrix4x4.TRS(new Vector3(pivot.x, pivot.y, 0f), Quaternion.identity, new Vector3(fit, fit, 1f)) * Matrix4x4.Translate(new Vector3(-pivot.x, -pivot.y, 0f)); DrawWeaponBody(W, Hh, t, r, p); GUI.matrix = m0; }
+        else DrawWeaponBody(W, Hh, t, r, p);
+    }
+
+    void DrawWeaponBody(float W, float Hh, Tool t, Rect r, float p)
+    {
         Scaled(r.center, p, () =>
         {
             Skew(r, Slant, () =>
@@ -1192,7 +1209,7 @@ public partial class TouchGrassGame
         string msg = UpperKeepTags(hintMsg).Replace("<b>", "<color=" + AccHex + ">").Replace("</b>", "</color>");
         float w = S(25, MC).CalcSize(new GUIContent(StripTags(msg))).x + 100f;
         // phones: the tool slot sits at the bottom middle, so hints float above it
-        var r = new Rect(W / 2f - w / 2f, Hh - (WebBridge.TouchDevice ? 250 : 156) + rise, w, 52);
+        var r = new Rect(W / 2f - w / 2f, Hh - (WebBridge.TouchDevice ? 330 : 156) + rise, w, 52);
         Skew(r, Slant, () =>
         {
             Draw(sSoft, new Rect(r.x - 22, r.y - 12, r.width + 44, r.height + 40), new Color(0f, 0f, 0f, 0.5f * a));
@@ -1469,6 +1486,9 @@ public partial class TouchGrassGame
         Stretch(new Rect(0, Hh * 0.45f, W, Hh * 0.55f), tGradU, new Color(shade.r, shade.g, shade.b, 0.42f * sh));
         Stretch(new Rect(0, 0, W, Hh * 0.22f), tGradV, new Color(shade.r, shade.g, shade.b, 0.15f * sh));
 
+        // phones: everything sits higher, clear of the browser's "exit full screen" notice at the bottom
+        var titleM = GUI.matrix;
+        if (WebBridge.TouchDevice) GUI.matrix = titleM * Matrix4x4.Translate(new Vector3(0f, -250f, 0f));
         // the logo slams in, chromatic split settling as it lands, then breathes
         float slam = EaseOut(Mathf.Clamp01((t - 0.3f) / 0.32f));
         float a = Mathf.Clamp01((t - 0.25f) / 0.12f);
@@ -1511,6 +1531,7 @@ public partial class TouchGrassGame
         Panel(start, hover ? Color.white : Acc, new Color(1f, 1f, 1f, .85f));
         Text(start, "התחלה", 40, MC, Ink, fDisp);
         if (GUI.Button(start, GUIContent.none, GUIStyle.none)) BeginFromMenu();
+        GUI.matrix = titleM;
 
         // edition corner tags
         var bl = new Rect(40, Hh - 54, 600, 28);
