@@ -740,7 +740,7 @@ public partial class TouchGrassGame
         });
         // a standalone build also needs a way out without Alt+F4
         string[] items = Application.isEditor ? new[] { "המשך", "לגדל מחדש את הגבעה", "למסך הפתיחה" }
-                                              : new[] { "המשך", "לגדל מחדש את הגבעה", "למסך הפתיחה", "יציאה" };
+                                              : new[] { "המשך", "לגדל מחדש את הגבעה", "למסך הפתיחה", WebBridge.Active ? "איכות ותצוגה" : "יציאה" };
         for (int i = 0; i < items.Length; i++)
         {
             float ie = EaseOutBack(Mathf.Clamp01((pauseT - 0.08f - i * 0.06f) / 0.3f));

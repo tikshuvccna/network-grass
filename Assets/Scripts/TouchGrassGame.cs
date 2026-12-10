@@ -1103,9 +1103,11 @@ public partial class TouchGrassGame : MonoBehaviour
         Sfx.I.Play("whoosh", 0.5f);
     }
 
-    // 0 resume, 1 regrow the hill, 2 back to the title card, 3 quit the game (builds only)
+    // 0 resume, 1 regrow the hill, 2 back to the title card, 3 quit the game (builds only; web: settings)
     public void PauseAction(int i)
     {
+        // web: the browser cannot be quit, so the last item opens the page's quality / display settings (game stays paused)
+        if (i == 3 && WebBridge.Active) { WebBridge.Send("settings", ""); return; }
         Time.timeScale = 1f;
         if (i == 3) { Application.Quit(); return; }
         if (i == 0)

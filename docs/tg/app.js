@@ -229,6 +229,7 @@
       else if (name === 'console') openConsole(+arg, ok => send('ConsoleDone', ok ? 1 : 0));
       else if (name === 'finished') { started = false; setTimeout(() => openConsole(9, ok => { if (!ok) toast('לא שמרתם... ההגדרות ב-RAM נמחקו בכיבוי 😅 בפעם הבאה: write', 6000); }), 2500); }
       else if (name === 'bought') { window.TG.lastBought = +arg; }
+      else if (name === 'settings') settings();
       else if (name === 'play') { playing = arg === '1'; touchUI(); }
       else if (name === 'stall') { $('#t-use').classList.toggle('hidden', arg !== '1'); }
       else if (name === 'bonus') toast('🎁 בונוס לקופה: $' + Number(arg).toLocaleString('en-US'));
