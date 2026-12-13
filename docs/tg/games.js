@@ -8,7 +8,7 @@
   function frame(box, title, secs, lives, end) {
     box.innerHTML = `<div class="mg-top"><b>${esc(title)}</b><span>❤️ <span id="mg-l">${lives}</span></span><span class="t" id="mg-t">${secs}</span></div><div id="mg"></div>`;
     let t = secs, over = false;
-    const iv = setInterval(() => { if (over) return; t--; const el = box.querySelector('#mg-t'); if (el) el.textContent = t; if (t <= 0) stop(false, 'נגמר הזמן'); }, 1000);
+    const iv = setInterval(() => { if (over) { clearInterval(iv); return; } if (!box.isConnected) { over = true; clearInterval(iv); return; } t--; const el = box.querySelector('#mg-t'); if (el) el.textContent = t; if (t <= 0) stop(false, 'נגמר הזמן'); }, 1000);
     function stop(win, note) { if (over) return; over = true; clearInterval(iv); end(win, note); }
     return {
       root: box.querySelector('#mg'), stop,
@@ -27,7 +27,7 @@
     levels: [{ n: 8, s: 70, l: 3 }, { n: 12, s: 60, l: 2 }, { n: 16, s: 55, l: 1 }],
     play(box, lv, end) {
       const L = this.levels[lv]; const f = frame(box, 'מיינו לזיכרון הנכון', L.s, L.l, end);
-      const items = shuffle(MEM).slice(0, L.n); let i = 0;
+      const items = shuffle(MEM).slice(0, L.n); let i = 0, lock = false;
       f.root.innerHTML = `<div class="card-item" id="it"></div><div class="bins">${['ROM', 'Flash', 'NVRAM', 'RAM'].map(b =>
         `<button class="bin" data-b="${b}">${b}<small>${{ ROM: 'אתחול', Flash: 'מערכת הפעלה', NVRAM: 'לא נדיף', RAM: 'נדיף' }[b]}</small></button>`).join('')}</div>
         <div class="small" id="cnt"></div>`;
@@ -35,10 +35,10 @@
       const show = () => { it.textContent = items[i][0]; cnt.textContent = (i + 1) + ' / ' + items.length; };
       show();
       f.root.querySelectorAll('.bin').forEach(b => b.onclick = () => {
-        if (f.over) return;
+        if (f.over || lock) return;
         const ok = b.dataset.b === items[i][1];
         it.classList.remove('flash-good', 'flash-bad'); void it.offsetWidth; it.classList.add(ok ? 'flash-good' : 'flash-bad');
-        if (!ok) { if (!f.miss()) return; it.textContent = items[i][0] + '  ←  ' + items[i][1]; setTimeout(() => { if (!f.over) { i++; i < items.length ? show() : f.stop(true); } }, 900); return; }
+        if (!ok) { if (!f.miss()) return; it.textContent = items[i][0] + '  ←  ' + items[i][1]; lock = true; setTimeout(() => { lock = false; if (!f.over) { i++; i < items.length ? show() : f.stop(true); } }, 900); return; }
         i++; if (i >= items.length) f.stop(true); else show();
       });
     }
@@ -55,13 +55,14 @@
       const L = this.levels[lv]; const f = frame(box, 'סולם המצבים', L.s, L.l, end);
       const rounds = shuffle(RUNGS).slice(0, L.n); let r = 0; const io = new window.TG_IOS({ host: 'SW1' });
       f.root.innerHTML = `<div class="task" id="goal"></div><div class="term" id="tm" style="height:200px"></div>
-        <div class="term-in"><span class="pr" id="pr"></span><input id="in" autocomplete="off" spellcheck="false"></div>
+        <div class="term-in"><span class="pr" id="pr"></span><input id="in" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
         <div class="small">רמזים: ? מציג אפשרויות, Tab משלים. ${lv < 2 ? 'enable, configure terminal, interface vlan 1, line console 0, exit, end, disable' : ''}</div>`;
       const tm = f.root.querySelector('#tm'), inp = f.root.querySelector('#in'), pr = f.root.querySelector('#pr'), goal = f.root.querySelector('#goal');
       const log = (t, c) => { const d = document.createElement('div'); if (c) d.className = c; d.textContent = t; tm.appendChild(d); tm.scrollTop = 1e9; };
       const start = () => { io.st.mode = rounds[r][0]; pr.textContent = io.prompt(); goal.innerHTML = `סבב ${r + 1}/${rounds.length}: הגיעו אל <b dir="ltr">SW1${P[rounds[r][1]]}</b>`; log('--- ' + io.prompt(), 'sys'); };
       start(); setTimeout(() => inp.focus(), 50);
       inp.addEventListener('keydown', e => {
+        e.stopPropagation();
         if (f.over) return;
         if (e.key === 'Tab') { e.preventDefault(); inp.value = io.complete(inp.value); return; }
         if (e.key === '?') { e.preventDefault(); log(io.prompt() + inp.value + '?'); io.help(inp.value).forEach(x => log(x, 'sys')); return; }
@@ -116,12 +117,13 @@
     name: 'בלש ה-show', desc: 'קוראים פלט של show ip interface brief ומוצאים את התקלה.',
     levels: [{ n: 4, s: 100, l: 2 }, { n: 6, s: 100, l: 1 }, { n: 8, s: 100, l: 1 }],
     play(box, lv, end) {
-      const L = this.levels[lv]; const f = frame(box, 'בלש ה-show', L.s, L.l, end); let k = 0;
+      const L = this.levels[lv]; const f = frame(box, 'בלש ה-show', L.s, L.l, end); let k = 0, locked = false;
       const Q = [
         { q: 'איזה ממשק כובה בפקודה shutdown?', st: 'admin' }, { q: 'לאיזה ממשק אין כתובת IP?', st: 'noip' },
         { q: 'איזה ממשק דלוק, אבל אין לו קישור (בעיית כבל או צד שני)?', st: 'updown' }, { q: 'איזה ממשק עובד תקין, עם כתובת?', st: 'ok' },
         { q: 'ממשק אחד כבוי בפקודה. מה מתקן אותו?', st: 'fix' }];
       const round = () => {
+        locked = false;
         const ifs = shuffle(['GigabitEthernet0/0', 'GigabitEthernet0/1', 'FastEthernet0/1', 'FastEthernet0/2', 'Vlan1', 'Serial0/0/0']).slice(0, 4 + (lv > 0 ? 1 : 0));
         const q = Q[Math.floor(Math.random() * Q.length)]; const target = Math.floor(Math.random() * ifs.length);
         const kinds = ifs.map((_, i) => i === target ? (q.st === 'fix' ? 'admin' : q.st) : null);
@@ -138,16 +140,16 @@
         f.root.innerHTML = `<div class="task">שאלה ${k + 1}/${L.n}: <b>${esc(q.q)}</b></div>
           <table class="brief"><tr><th>Interface</th><th>IP-Address</th><th>OK?</th><th>Method</th><th>Status</th><th>Protocol</th></tr>${rows}</table>
           ${q.st === 'fix' ? '<div class="opts" id="fx"></div>' : '<div class="small">לחצו על השורה הנכונה.</div>'}`;
-        const good = () => { k++; setTimeout(() => k >= L.n ? f.stop(true) : round(), 600); };
+        const good = () => { locked = true; k++; setTimeout(() => k >= L.n ? f.stop(true) : round(), 600); };
         if (q.st === 'fix') {
           const fx = f.root.querySelector('#fx');
           shuffle(['no shutdown', 'reload', 'ip default-gateway 192.168.1.1', 'copy running-config startup-config']).forEach(o => {
             const b = document.createElement('button'); b.className = 'opt'; b.dir = 'ltr'; b.textContent = o;
-            b.onclick = () => { if (f.over) return; if (o === 'no shutdown') { b.classList.add('good'); good(); } else { b.classList.add('bad'); f.miss(); } };
+            b.onclick = () => { if (f.over || locked) return; if (o === 'no shutdown') { b.classList.add('good'); good(); } else { b.classList.add('bad'); f.miss(); } };
             fx.appendChild(b);
           });
         } else f.root.querySelectorAll('tr.pick').forEach(tr => tr.onclick = () => {
-          if (f.over) return;
+          if (f.over || locked) return;
           if (+tr.dataset.i === target) { tr.classList.add('good'); good(); } else { tr.classList.add('bad'); f.miss(); }
         });
       };

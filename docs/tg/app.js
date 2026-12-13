@@ -5,8 +5,8 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KEY = 'tg.net.v1';
-  const S = Object.assign({ lessons: 0, stars: {}, ios: { host: 'Hill', svi: { ip: '', up: false }, secret: '' }, seenConsole: false }, JSON.parse(localStorage.getItem(KEY) || '{}'));
-  const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+  const S = Object.assign({ lessons: 0, stars: {}, ios: { host: 'Hill', svi: { ip: '', up: false }, secret: '' }, seenConsole: false }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } })());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked: play on without saving */ } };
   const LESSONS = window.TG_LESSONS, TASKS = window.TG_TASKS, GAMES = window.TG_GAMES;
   const PRIZE = [25, 50, 100];
   const SESSION_MS = 12 * 60 * 1000, WARN_MS = 10 * 60 * 1000;
@@ -396,7 +396,8 @@
   $('#boot-credits').onclick = () => credits();
   document.addEventListener('keydown', e => {
     if (overlay) { if (e.key === 'Escape') { const c = $('#ov-box [data-close]'); if (c) c.click(); } return; }
-    if (e.target && e.target.tagName === 'INPUT') return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (!$('#boot').classList.contains('hidden')) return;
     if ((e.key === 'l' || e.key === 'L' || e.key === 'ך') && unity) { e.preventDefault(); lessonMenu(); }
   });
   const hud = () => $('#hud').classList.toggle('hidden', !unity || (!TOUCH && !!document.pointerLockElement) || overlay);
